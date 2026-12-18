@@ -6,6 +6,7 @@ export type Result=Exclude<Inquiry["mailStatus"],null|"sending">
 export type MailReport={
   status:Result
   http?:number
+  retryAfterSeconds?:number
   reason?:"challenge"|"rate"|"service"|"redirect"|"origin"|"forbidden"|"invalid"|"rejected"|"unexpected"|"network"
 }
 const endpoint="https://formsubmit.co/ajax/info@scandica.se"
@@ -34,12 +35,23 @@ export function notice(origin:string,item?:MailItem) {
   }
 }
 
+// Retry-After är en väntetid i sekunder eller ett HTTP-datum. Dela bara tidsintervallet.
+function retryDelay(headers:Headers){
+  const raw=headers.get("Retry-After")?.trim()
+  if(!raw)return
+  const numeric=/^\d+$/.test(raw)
+  if(!numeric && !raw.endsWith(" GMT"))return
+  const sent=Date.parse(headers.get("Date")||"")
+  const delay=numeric?Number(raw):Math.ceil((Date.parse(raw)-(Number.isFinite(sent)?sent:Date.now()))/1000)
+  if(Number.isSafeInteger(delay) && delay>0 && Number.isFinite(new Date(Date.now()+delay*1000).getTime()))return delay
+}
+
 // Skicka aldrig vidare mejltjänstens råsvar, länkar eller feltexter till panelen.
 async function report(res:Response):Promise<MailReport>{
   const http=res.status
   const failed=(reason:MailReport["reason"]):MailReport=>({status:"failed",http,reason})
   if(res.headers.get("cf-mitigated")==="challenge")return failed("challenge")
-  if(http===429)return failed("rate")
+  if(http===429)return {...failed("rate"),retryAfterSeconds:retryDelay(res.headers)}
   if(http>=500)return failed("service")
   if(http>=300 && http<400)return {status:"unknown",http,reason:"redirect"}
   const result=await res.json().catch(()=>null) as {success?:unknown,message?:unknown}|null

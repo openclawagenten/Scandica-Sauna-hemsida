@@ -3,6 +3,7 @@
 import {useEffect,useState} from "react"
 import {Header} from "@/app/common"
 import {Login,Logout} from "./session"
+import {MailPause} from "./alerts"
 import Inbox from "./inbox"
 
 type State="checking"|"seller"|"guest"|"offline"
@@ -39,7 +40,7 @@ export default function Page(){
  },[])
  return <><Header/><main id="innehall" className={(state==="seller"?"limit":"narrow")+" admin section"}>
   <p className="kicker">Scandica Sauna · Säljare</p>
-  {state==="seller"?<><Logout/><Inbox/></>:<>
+  {state==="seller"?<><Logout/><MailPause><Inbox/></MailPause></>:<>
    <h1>Privat säljarvy</h1>
    {state==="guest"?<Login/>:state==="checking"?<p role="status">Kontrollerar inloggningen …</p>:<>
     <p role="alert">Det gick inte att kontrollera inloggningen.</p>

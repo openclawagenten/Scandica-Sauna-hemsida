@@ -23,7 +23,7 @@ export function Login(){
   }
  }
  return <form className="shopform" method="post" onSubmit={submit}>
-  <p>Logga in för att testa offertmejl, hantera förfrågningar och följa beställningar.</p>
+  <p>Logga in för att testa offertmejl och följa beställningar. Här ser du alla sparade förfrågningar även när ett mejl dröjer.</p>
   <label>Inloggningsnyckel
    <input ref={field} type="password" autoComplete="current-password" spellCheck={false} required/>
   </label>

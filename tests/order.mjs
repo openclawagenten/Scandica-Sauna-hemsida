@@ -283,6 +283,10 @@ const cases=[
  [new Response("Challenge",{status:403,headers:{"cf-mitigated":"challenge"}}),{status:"failed",http:403,reason:"challenge"}],
  [new Response(null,{status:302,headers:{location:"https://other.example/"}}),{status:"unknown",http:302,reason:"redirect"}],
  [new Response(null,{status:429}),{status:"failed",http:429,reason:"rate"}],
+ [new Response(null,{status:429,headers:{"Retry-After":"120"}}),{status:"failed",http:429,reason:"rate",retryAfterSeconds:120}],
+ [new Response(null,{status:429,headers:{Date:"Wed, 21 Oct 2015 07:25:00 GMT","Retry-After":"Wed, 21 Oct 2015 07:28:00 GMT"}}),{status:"failed",http:429,reason:"rate",retryAfterSeconds:180}],
+ ...["-1","1.5","bad value","Wed, 21 Oct 2015 07:28:00 GMT","9".repeat(42)].map(value=>
+    [new Response(null,{status:429,headers:{"Retry-After":value}}),{status:"failed",http:429,reason:"rate"}]),
  [new Response(null,{status:503}),{status:"failed",http:503,reason:"service"}],
  [Response.json({success:true},{status:422}),{status:"failed",http:422,reason:"invalid"}],
  [{success:"false",message:"Make sure you open this page through a web server"},{status:"failed",http:200,reason:"origin"}],
