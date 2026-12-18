@@ -1,0 +1,1 @@
+ALTER TABLE `forfragningar` ADD `utforande` text;

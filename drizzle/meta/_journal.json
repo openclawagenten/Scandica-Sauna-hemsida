@@ -1,0 +1,27 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "6",
+      "when": 1797543231369,
+      "tag": "0000_graceful_thunderbolt",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1797546827119,
+      "tag": "0001_uneven_george_stacy",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1797593994453,
+      "tag": "0002_friendly_magneto",
+      "breakpoints": true
+    }
+  ]
+}

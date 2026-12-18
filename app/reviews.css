@@ -1,0 +1,52 @@
+.reviews{padding-block:clamp(68px,6.6vw,114px);--gap:clamp(32px,3.8vw,72px);--columns:3}
+.review-head,.review-actions,.review figcaption,.review-stars{display:flex;align-items:center}
+.review-head{justify-content:space-between;align-items:flex-end;gap:26px;margin-bottom:clamp(32px,3.8vw,64px)}
+.review-head .kicker{margin-bottom:16px}
+.review-head em{color:var(--amber)}
+.review-actions{gap:10px;padding-bottom:5px}
+.review-actions .progress{display:flex;margin-right:16px}
+.review-actions .progress i{background:var(--line);width:clamp(48px,6vw,92px)}
+.review-actions .progress b{background:var(--ink)}
+.review-actions .progress span{color:var(--muted)}
+.review-actions .round{border-color:#a6a99f;position:relative;width:46px;height:46px}
+.review-actions .round:hover{color:var(--cream);background:var(--ink);border-color:var(--ink)}
+.review-actions>.round>svg:first-child{width:15px;height:15px}
+.review-window{
+  --fade:calc(var(--gap) / 2);
+  position:relative;overflow:hidden;cursor:grab;margin-inline:calc(-1 * var(--fade));
+  mask-image:linear-gradient(to right,transparent,#000 var(--fade),#000 calc(100% - var(--fade)),transparent)
+}
+.review-window:active{cursor:grabbing}
+.review-track{display:flex;touch-action:pan-y pinch-zoom;will-change:transform}
+.review{flex:0 0 calc(100% / var(--columns));min-width:0;padding-inline:var(--fade);overflow-wrap:anywhere}
+.review figcaption{border-top:1px solid var(--line);padding-top:27px;gap:12px;justify-content:space-between}
+.review figcaption strong{display:block;letter-spacing:-.02em;font-size:1.13rem}
+.review figcaption div span{display:block;font-size:.94rem;color:var(--muted)}
+.review-stars{gap:4px;color:#ac722d}
+.review blockquote{margin:19px 0 0;line-height:1.68;color:#373e35;font-size:clamp(1rem,1.22vw,1.13rem);text-wrap:pretty}
+.review-status{position:absolute;overflow:hidden;width:1px;height:1px;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:1160px){
+  .reviews{--columns:2}
+}
+@media(max-width:850px){
+  .review-head h2{font-size:clamp(2.4rem,5.6vw,3rem)}
+  .review-actions .progress{gap:9px;margin-right:6px}
+}
+@media(max-width:730px){
+  .reviews{--columns:1;padding-block:54px}
+  .review-head{display:block;margin-bottom:22px}
+  .review-head .kicker{font-size:.77rem;letter-spacing:.14em}
+  .review-head h2{font-size:clamp(2rem,9.5vw,3.35rem)}
+  .review-actions{margin-top:24px;padding-bottom:0;gap:8px}
+  .review-actions .progress{margin-right:auto;gap:10px;flex:1}
+  .review-actions .progress i{flex:1;max-width:96px;margin:0}
+  .review-actions .progress span{margin-right:12px}
+  .review-actions .round{width:44px;height:44px}
+  .review figcaption{padding-top:22px;flex-wrap:wrap}
+  .review blockquote{margin-top:16px}
+}
+@media(max-width:355px){
+  .review-head .kicker{letter-spacing:.1em}
+  .review-stars{gap:2px}
+  .review-stars svg{width:15px}
+}

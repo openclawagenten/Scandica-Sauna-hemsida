@@ -1,0 +1,179 @@
+/* Opening the partition does not change the size or stacking of the tour. */
+.visit.crossing .visit-stage{perspective:none;cursor:pointer}
+.visit.crossing .room-scene{will-change:transform,opacity;pointer-events:none}
+.tour.inside .crossing :is(.visit-head,.visit-points,.visit-info){
+ animation:none;transition:opacity .15s,visibility 0s .16s;opacity:0;visibility:hidden;
+}
+.crossing :is(.visit-head,.visit-points,.visit-info,.spot,.visit-actions,.room-jump){pointer-events:none}
+.crossing:not(.returning) .visit-light{animation:pass-light 2.25s ease both}
+@keyframes pass-light{0%,100%{opacity:1}22%,78%{opacity:.52}}
+
+/* Return uses the foyer photo alone. Keep the soft edges outside the viewport. */
+.visit.returning .room-scene{
+ animation:foyer-blur .32s cubic-bezier(.36,.04,.32,1) both;
+ will-change:filter,transform;
+}
+@keyframes foyer-blur{
+ from{filter:blur(0);transform:scale(1)}
+ to{filter:blur(3.2vmin);transform:scale(1.16)}
+}
+
+/* The four walls, door and camera have a common origin, the front
+   corner of the partition. Camera travel only changes transforms. */
+.pass-space{
+ position:absolute;inset:0;overflow:hidden;opacity:0;pointer-events:none;isolation:isolate;
+ background:#462916;perspective-origin:center;
+}
+.pass-camera,.pass-assembly,.pass-face,.pass-leaf{
+ position:absolute;top:0;left:0;transform-origin:0 0;
+}
+.pass-camera{left:50%;top:50%;isolation:isolate}
+.pass-face,.pass-leaf{transform:var(--view) var(--placement);will-change:transform}
+.pass-assembly.porch-side{display:none}
+.hall-side .pass-assembly.porch-side{display:block}
+.hall-side .pass-assembly.sauna-side{display:none}
+.hall-side .pass-leaf{z-index:2}
+.pass-leaf{z-index:-1;transform-style:preserve-3d}
+.pass-face,.pass-assembly{z-index:-2}
+.partition,.pass-sill,.pass-reveal{z-index:0}
+
+.pass-face{
+ background-color:#c08350;background-image:var(--wood);
+ background-position:center;background-size:cover;
+ box-shadow:inset 0 0 90px #4117016b;
+}
+/* Shared origin and scale for the horizon, deck and front sill.
+   The small offset of the door lintel follows the straight-on facade. */
+.lake-front{
+ --lake-size:1540px 1280px;
+ --lake-y:-22px;
+ --lintel:103px;
+ --threshold:1006px;
+}
+.suite-window,.porch-front{position:absolute;inset:0 auto 0 0;width:1050px}
+.suite-window{
+ background:var(--sauna-view) -162px var(--lake-y)/var(--lake-size) no-repeat;
+ box-shadow:inset 0 0 72px #41170152;
+}
+.porch-front{left:1050px;width:570px;background-size:cover;box-shadow:inset 0 0 90px #4117016b}
+.suite-wall,.suite-timber{
+ background-image:linear-gradient(180deg,#39160194,#f1953c12 50%,#5420038a),var(--wood);
+ background-color:#dc924e;background-blend-mode:normal,multiply;
+ background-size:100% 100%,1060px 1060px;
+}
+.suite-wall{background-image:linear-gradient(180deg,#39160194,#f1953c12 50%,#5420038a)}
+.suite-wall:before{
+ content:"";position:absolute;top:50%;left:50%;width:1080px;height:1170px;
+ transform:translate(-50%,-50%) rotate(90deg);
+ background:linear-gradient(100deg,#4b1f0882,#db6b1626 50%,#47190077),var(--wood) center/cover,#db8848;
+ background-blend-mode:normal,multiply,normal;
+}
+.suite-wall{overflow:hidden}
+.suite-floor,.porch-floor{
+ background-image:linear-gradient(90deg,#38180455,transparent 60%,#40150166),var(--wood);
+ box-shadow:inset 0 0 110px #4118059c;
+}
+.suite-seat,.suite-slat{
+ backface-visibility:hidden;
+ background-image:linear-gradient(90deg,#33160855,#ffd48433,#75270445),repeating-linear-gradient(0deg,#592103 0 3px,#ffd898 4px 5px,transparent 6px 53px),var(--wood);
+ background-size:100% 100%,100% 100%,1050px 900px;background-color:#f8bf7b;background-blend-mode:normal,normal,multiply;
+ box-shadow:inset 0 0 60px #7f420585;
+}
+.suite-slat{
+ background-image:linear-gradient(#301100aa,transparent 13%,#ef893482 70%,#ffe8ba),repeating-linear-gradient(0deg,#512601 0 6px,transparent 7px 54px),var(--wood);
+ box-shadow:inset 0 -12px 20px #ffc261,inset 0 0 72px #612607aa;
+}
+.porch-entrance{
+ position:absolute;left:120px;top:var(--lintel);width:312px;
+ height:calc(var(--threshold) - var(--lintel));
+ outline:12px solid #392819;
+ background:linear-gradient(105deg,#ffbe7b1a,transparent 60%,#ffe5bf0c),
+  var(--sauna-view) -820px calc(var(--lake-y) - var(--lintel))/var(--lake-size) no-repeat;
+ box-shadow:0 0 0 20px #9a5c31,0 0 22px 20px #321d0d82,inset 0 0 36px #16120ddb;
+}
+.porch-entrance:before,.porch-entrance:after{
+ content:"";position:absolute;right:-5px;top:10%;width:30px;height:23px;border-radius:6px 0 0 6px;
+ background:linear-gradient(119deg,#76685c,#c9c4bb 35%,#555049);box-shadow:0 2px 3px #20160ba0;
+}
+.porch-entrance:after{top:auto;bottom:10%}
+.porch-entrance .oak-knob{left:19px;top:calc(50% - 17px);width:34px;height:34px}
+.porch-end{background-image:var(--hall-view);background-size:335% 206%;background-position:49% 51%}
+.porch-panel{
+ background-image:radial-gradient(ellipse at 60% 41%,#ffe4b9aa 0%,#ffb35b0d 34%,#72350663 74%,#421605a6),var(--wood);
+ background-size:100% 100%,1160px 1080px;
+ box-shadow:inset 0 -20px 76px #4c260958;
+}
+.porch-ceiling,.porch-front{
+ background-image:radial-gradient(ellipse at 49% 57%,#ffb6536b,transparent 30%,#4818037d),var(--wood);
+}
+.porch-light{
+ position:absolute;left:calc(50% - 27px);top:55%;
+ height:54px;width:54px;background:#fff9db;border:9px solid #261605;border-radius:50%;
+ box-shadow:0 0 42px #ffbd52,0 0 140px 26px #ffb34e88;
+}
+.porch-bench{background-color:#f3be8c;background-blend-mode:multiply;box-shadow:inset 0 1px 5px #663000cc}
+.pass-moulding,.pass-reveal,.pass-sill{
+ background-image:linear-gradient(90deg,#7f371555,#ffcb8355 70%,#42160666),var(--wood);
+ background-size:100% 100%,760px 1080px;
+ box-shadow:inset 0 0 5px #54230688,0 0 14px #2c0e0099;
+}
+.pass-reveal{background-image:linear-gradient(to right,#ffd48b63,#52240657 60%,#30100099),var(--wood)}
+.pass-leaf{
+ height:974px;width:420px;--placement:translate3d(27px,98px,132px) rotateY(-90deg);
+ border:2px solid #e8fffeab;will-change:transform;
+ box-shadow:inset 0 0 2px 2px #241b1355,inset 0 0 25px #25120824;
+ background:linear-gradient(124deg,#ffebc42e,#9ec6e816 43%,#fffff014 55%,#f2cd961f);
+}
+.pass-leaf:after{
+ content:"";position:absolute;right:0;top:0;bottom:0;width:6px;
+ transform-origin:right;transform:rotateY(90deg);
+ background:linear-gradient(90deg,#3b4744,#e2f5ef,#769289);
+}
+.pass-reflection{
+ position:absolute;inset:0;background-image:linear-gradient(115deg,transparent 32%,#fff5db8c 43%,#fff4d11c 52%,transparent 62%),var(--sauna-view);
+ background-size:270% 100%,auto 140%;background-position:var(--shine) center,center;
+ opacity:.15;
+}
+.pass-metal{
+ position:absolute;left:-9px;width:51px;height:38px;border-radius:4px 12px 12px 4px;
+ background:linear-gradient(120deg,#524842,#d9d3c8 36%,#756f66 90%);box-shadow:0 1px 4px #0f0903;
+}
+.pass-metal:before{
+ content:"";display:block;width:12px;height:44px;margin-top:-3px;border-radius:3px;
+ background:linear-gradient(90deg,#39342a,#fff5db 50%,#574d40);
+}
+.top-hinge{top:12%}.lower-hinge{bottom:12%}
+.oak-knob,.pass-pin{
+ position:absolute;width:43px;height:43px;top:47%;right:40px;border-radius:50%;
+ background-image:radial-gradient(circle at 35% 18%,#fff3c879 2%,#c77c3411 36%,#401c03ba 88%),var(--wood);
+ background-position:center;background-size:100% 100%,280px 355px;
+ box-shadow:inset 0 -2px 4px #53230266,1px 4px 6px #441c0344;
+}
+.pass-pin{
+ width:96px;height:28px;border-radius:9px;right:13px;margin-top:8px;
+ transform:rotateY(90deg);background-image:linear-gradient(#ae663c,#ffd791 30%,#613113),var(--wood);
+}
+.inner-knob{transform:translateZ(43px)}
+.outer-knob{transform:translateZ(-43px)}
+
+/* Let the arrow point at the glass without covering either door. */
+.visit.model-1:not(.foyer) .room-jump{right:calc(50% - .29 * max(100cqw,177.7cqh))}
+@media(max-aspect-ratio:7/5){
+ .visit.model-1:not(.foyer) .room-jump{right:14%}
+}
+@media(max-aspect-ratio:5/4){
+ .visit.model-1:not(.foyer) .room-jump{right:21%;top:26%}
+}
+@media(max-aspect-ratio:2/3){
+ .visit.model-1:not(.foyer) .room-jump{right:6%;top:min(31%,calc(54% - 32cqw - 50px))}
+}
+
+/* Keep the entrance in the frame between tablet and desktop ratios. */
+@media(min-aspect-ratio:5/4) and (max-aspect-ratio:7/5){
+ .visit.model-1:not(.foyer) .room-image{object-position:61% 50%}
+ .visit.model-1:not(.foyer) .spot{--anchor-x:calc(61% + (var(--x) - .61) * var(--w))}
+}
+@media(max-aspect-ratio:5/4){
+ .visit.model-1:not(.foyer) .room-image{object-position:55% 54%}
+ .visit.model-1:not(.foyer) .spot{--center:.55;--anchor-x:calc(55% + (var(--mx) - .55) * var(--w))}
+}

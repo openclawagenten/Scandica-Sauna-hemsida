@@ -1,0 +1,101 @@
+// Kör efter npm run build. Egen tillfällig D1, ingen inloggning i Cloudflare.
+import assert from "node:assert/strict"
+import {randomBytes, randomUUID} from "node:crypto"
+import {readFileSync, readdirSync} from "node:fs"
+import {setTimeout as delay} from "node:timers/promises"
+import {build} from "esbuild"
+import {Miniflare} from "miniflare"
+
+const config = JSON.parse(readFileSync("wrangler.jsonc", "utf8"))
+const assets = config.assets
+const dbConfig = config.d1_databases[0]
+const {outputFiles} = await build({
+  entryPoints: [config.main], bundle: true, write: false, format: "esm",
+  target: "es2022", external: ["cloudflare:*", "node:*"],
+})
+const key = randomBytes(32).toString("hex")
+let outbound = 0
+const mf = new Miniflare({
+  cf: false, telemetry: {enabled: false}, enableDevRegistry: false,
+  workers: [{
+    config: {
+      name: config.name, compatibilityDate: config.compatibility_date,
+      compatibilityFlags: config.compatibility_flags,
+      manifest: {mainModule: "worker.mjs", modules: {"worker.mjs": {type: "esm", contents: outputFiles[0].text}}},
+      env: {
+        SAUNA_ADMIN_KEY: {type: "text", value: key},
+        [dbConfig.binding]: {type: "d1", id: "smoke-test"},
+        [assets.binding]: {type: "assets"},
+      },
+      assets: {
+        directory: assets.directory, hasUserWorker: true, runWorkerFirst: assets.run_worker_first,
+        htmlHandling: assets.html_handling, notFoundHandling: assets.not_found_handling,
+      },
+    },
+    dev: {
+      outboundService: {type: "fetcher", handler() { outbound++; return new Response(null, {status: 403}) }},
+    },
+  }],
+})
+const origin = "https://localhost"
+let cookie = ""
+async function post(input, status = 200) {
+  const res = await mf.dispatchFetch(origin + "/api/butik", {
+    method: "POST", headers: {origin, cookie, "content-type": "application/json"},
+    body: JSON.stringify(input),
+  })
+  assert.equal(res.status, status, input.action + " gav HTTP " + res.status)
+  assert.match(res.headers.get("cache-control"), /no-store/)
+  const header = res.headers.get("set-cookie")
+  if (header) cookie = header.split(";")[0]
+  return res.json()
+}
+
+try {
+  const db = await mf.getD1Database(dbConfig.binding)
+  const folder = dbConfig.migrations_dir
+  for (const file of readdirSync(folder).filter(f => f.endsWith(".sql")).sort()) {
+    const sql = readFileSync(folder + "/" + file, "utf8")
+    for (const statement of sql.split("--> statement-breakpoint")) {
+      if (statement.trim()) await db.prepare(statement).run()
+    }
+  }
+  for (const route of ["/", "/administration", "/offert", "/bastu/scandica-sauna-1", "/bastu/scandica-sauna-2", "/bastu/scandica-sauna-3"]) {
+    const page = await mf.dispatchFetch(origin + route)
+    assert.equal(page.status, 200, route)
+    assert.ok((await page.text()).includes('data-path="' + route + '"'), route)
+  }
+  await post({action: "inbox"}, 403)
+  const email = "testkund@example.test"
+  const {id} = await post({
+    action: "request", key: randomUUID(), model: 1, metal: false, fire: false,
+    counts: {outlet: 1}, name: "Test Kund", email, phone: "0700000000",
+    zip: "123 45", message: "Fiktiv förfrågan i lokal testmiljö",
+  }, 201)
+  assert.match(id, /^SS-[A-F0-9]{12}$/)
+  await post({action: "login", key})
+  assert.equal((await post({action: "session"})).authenticated, true)
+  let {orders} = await post({action: "inbox"})
+  // waitUntil uppdaterar status efter att kunden redan fått sin referens.
+  for (let i = 0; i < 20 && orders[0]?.mailStatus === "sending"; i++) {
+    await delay(50)
+    orders = (await post({action: "inbox"})).orders
+  }
+  assert.equal(orders.length, 1)
+  assert.equal(orders[0].id, id)
+  assert.equal(orders[0].extra, 1700)
+  assert.equal(orders[0].mailStatus, "local")
+  const {offer} = await post({
+    action: "quote", id, previous: null, shipping: 1600, returns: 2900, extra: 1700,
+    terms: "Test av offert i lokal testmiljö.", expires: "2099-12-31",
+  })
+  await post({action: "logout"})
+  await post({action: "inbox"}, 403)
+  const customer = await post({action: "view", email, secret: offer.secret})
+  assert.equal(customer.offer.id, id)
+  assert.equal(customer.offer.shipping, 1600)
+  assert.equal(outbound, 0)
+  console.log("OK – lokala sidor, D1, inloggning, offertförfrågan och kundoffert. Inga externa anrop.")
+} finally {
+  await mf.dispose()
+}
