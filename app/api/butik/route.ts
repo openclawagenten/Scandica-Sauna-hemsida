@@ -51,12 +51,12 @@ export async function POST(req:Request){
  const db=getDb(),created=Date.now()
  const origin=new URL(req.url).origin
  async function sendAndRecord(item:MailItem){
-   const status=await notify(origin,item)
+   const report=await notify(origin,item)
    // En sen kvittens får inte skriva över resultatet av ett nyare försök.
-   await db.update(requests).set({mailStatus:status}).where(and(
+   await db.update(requests).set({mailStatus:report.status}).where(and(
      eq(requests.id,item.id),eq(requests.mailAttempt,created),eq(requests.mailStatus,"sending")
    ))
-   return status
+   return report
  }
  if(input.action==="request"){
   const {name,email,phone,model,metal,fire,message,zip}=input
@@ -87,7 +87,7 @@ export async function POST(req:Request){
   return json({id,created},201)
  }
  if(input.action==="inbox"||input.action==="quote"||input.action==="mailTest"||input.action==="mailRetry"){
-  if(input.action==="mailTest")return json({status:await notify(origin)})
+  if(input.action==="mailTest")return json(await notify(origin))
   if(input.action==="mailRetry"){
     const [item]=await db.update(requests).set({mailStatus:"sending",mailAttempt:created}).where(and(
       eq(requests.id,input.id),
@@ -95,7 +95,7 @@ export async function POST(req:Request){
          and(eq(requests.mailStatus,"sending"),lt(requests.mailAttempt,created-60000)))
     )).returning({id:requests.id,model:requests.model,metal:requests.metal,fire:requests.fire,configuration:requests.configuration,price:requests.price})
     if(!item)return error("Aviseringen är redan hanterad eller pågår. Uppdatera inkorgen.",409)
-    return json({status:await sendAndRecord(item)})
+    return json(await sendAndRecord(item))
   }
   if(input.action==="inbox"){
    const [orders,notices]=await Promise.all([db.select().from(requests).orderBy(desc(requests.created)),db.select().from(withdrawals).orderBy(desc(withdrawals.created))])

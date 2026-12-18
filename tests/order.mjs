@@ -14,6 +14,7 @@ let nextResponse={success:"true"}
 global.fetch=async (url,options)=>{
  outbox.push({url,body:JSON.parse(options.body),headers:options.headers})
  if(nextResponse instanceof Error)throw nextResponse
+ if(nextResponse instanceof Response)return nextResponse.clone()
  return Response.json(nextResponse)
 }
 global.dbStub=drizzle(async (q,args,method)=>{
@@ -105,6 +106,10 @@ for(const [model,base,steel] of [[1,110000,114000],[2,79000,83000],[3,67000,7100
  const messages=outbox.filter(m=>m.body.Referens===one.id)
  assert.equal(messages.length,1)
  assert.equal(messages[0].url,"https://formsubmit.co/ajax/info@scandica.se")
+ assert.equal(messages[0].body._url,"https://example.test/")
+ assert.equal(messages[0].body._url,messages[0].headers.Referer)
+ assert.equal(messages[0].body.name,"Scandica Sauna")
+ assert.equal(messages[0].body._captcha,undefined)
  assert.equal(messages[0].body.Bastu,"SCANDICA SAUNA "+model)
  for(const v of [test.email,name,lead.phone,lead.zip,test.key])assert.ok(!JSON.stringify(messages[0].body).includes(v))
  cookie=""
@@ -270,6 +275,36 @@ nextResponse={success:true}
 assert.equal((await call({action:"mailRetry",id:saved.id})).status,"accepted")
 assert.match(outbox.at(-1).body.Fasad,/Brunt trä/)
 assert.equal((await call({action:"mailTest"})).status,"accepted")
+assert.equal(outbox.at(-1).body._url,"https://example.test/")
+assert.match(outbox.at(-1).body.message,/test från säljarpanelen/)
+assert.ok(!JSON.stringify(outbox.at(-1)).includes(adminKey))
+const cases=[
+ [new Response("Denied",{status:403}),{status:"failed",http:403,reason:"forbidden"}],
+ [new Response("Challenge",{status:403,headers:{"cf-mitigated":"challenge"}}),{status:"failed",http:403,reason:"challenge"}],
+ [new Response(null,{status:302,headers:{location:"https://other.example/"}}),{status:"unknown",http:302,reason:"redirect"}],
+ [new Response(null,{status:429}),{status:"failed",http:429,reason:"rate"}],
+ [new Response(null,{status:503}),{status:"failed",http:503,reason:"service"}],
+ [Response.json({success:true},{status:422}),{status:"failed",http:422,reason:"invalid"}],
+ [{success:"false",message:"Make sure you open this page through a web server"},{status:"failed",http:200,reason:"origin"}],
+ [{success:false,message:"You must complete the CAPTCHA"},{status:"failed",http:200,reason:"challenge"}],
+ [{success:false,message:"Please confirm you are human"},{status:"failed",http:200,reason:"challenge"}],
+ [{success:"true",message:"Your form has already been activated"},{status:"accepted",http:200}],
+ [{success:"true",message:"This form needs activation"},{status:"activation",http:200}],
+ [{success:"false",message:"Rejected "+adminKey},{status:"failed",http:200,reason:"rejected"}],
+ [{success:"false",message:"Please activate your form"},{status:"activation",http:200}],
+ [new Response("HTML"),{status:"unknown",http:200,reason:"unexpected"}],
+ [new Error("Timeout"),{status:"unknown",reason:"network"}]
+]
+const count=(await call({action:"inbox"})).orders.length
+for(const [response,expected] of cases){
+  nextResponse=response
+  const sent=outbox.length
+  assert.deepEqual(await call({action:"mailTest"}),expected)
+  assert.equal(outbox.length,sent+1)
+}
+assert.equal((await call({action:"inbox"})).orders.length,count)
+nextResponse={success:true}
+console.log("Pass: one request per test, identical form address, private seller diagnostics and no test orders.")
 const old=(await call({...quote,id:saved.id})).offer
 memory.prepare("UPDATE forfragningar SET giltig_till=? WHERE referens=?").run("2020-01-01",saved.id)
 cookie=""
