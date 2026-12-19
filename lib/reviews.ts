@@ -12,7 +12,7 @@ export const reviews = [
   {
     name: "Elin",
     location: "Lidingö (Stockholm)",
-    text: "Vilket lyft för hela trädgården! Den stora panoramarutan gör hela skillnaden och ger en otrolig lyxkänsla varje gång man kliver in. Dessutom är det skitsmidigt att kunna starta bastun via mobilen var man än befinner sig i världen. Guld värt efter en lång dag i skidbacken!"
+    text: "Vi köpte bastun till vår fjällstuga i Åre. Vilket lyft för hela trädgården! Den stora panoramarutan gör hela skillnaden och ger en otrolig lyxkänsla varje gång man kliver in. Dessutom är det skitsmidigt att kunna starta bastun via mobilen var man än befinner sig i världen. Guld värt efter en lång dag i skidbacken!"
   },
   {
     name: "Anders",
@@ -22,7 +22,7 @@ export const reviews = [
   {
     name: "Henrik",
     location: "Östermalm (Stockholm)",
-    text: "Älskar vår nya bastu! Utsikten genom glaspartiet är helt underbar och gör att man vill sitta kvar i timmar. Tekniken med mobilappen fungerar klockrent – har redan testat att dra igång den när jag var utomlands så den var varm lagom till att vi kom hem. Kvalitet rakt igenom."
+    text: "Älskar vår nya bastu på lantstället! Utsikten genom glaspartiet är helt underbar och gör att man vill sitta kvar i timmar. Tekniken med mobilappen fungerar klockrent – har redan testat att dra igång den när jag var utomlands så den var varm lagom till att vi kom hem. Kvalitet rakt igenom."
   },
   {
     name: "Sofia",
