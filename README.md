@@ -23,11 +23,22 @@ Guiden gör följande när du godkänner publiceringen.
 
 Guiden väljer inget betalabonnemang. Kontrollera användningsgränserna för ditt konto i Cloudflare. Om installationen avbryts kan du köra samma kommando från samma mapp igen. Guiden avbryter om den hittar ett främmande projekt eller en tidigare publicerad Worker med samma namn. Radera inga resurser för att komma vidare. Kontrollera vad som hann publiceras.
 
+## Offertaviseringar via Cloudflare
+
+Förbered avsändaren innan du publicerar. Använd samma Cloudflare-konto som för webbplatsen.
+
+1. Kontrollera att **scandicasauna.se** använder Cloudflare DNS. Jämför importerade DNS-poster med de befintliga innan du byter namnservrar.
+2. Välj **Compute → Email Service → Email Sending → Onboard Domain** och aktivera **scandicasauna.se**. Kontrollera föreslagna poster för befintliga mejltjänster innan du bekräftar.
+3. I **Compute → Email Service → Email Routing → Destination Addresses** lägger du till **info@scandica.se** och bekräftar länken i mejlet. Du behöver inte aktivera vidarebefordran eller ändra MX för **scandica.se**.
+4. Kontrollera att avsändardomänen är aktiv och mottagaren verifierad. Publicera sedan med befintliga bygginställningar.
+
+Worker använder kopplingen `EMAIL` i `wrangler.jsonc`. Endast **offert@scandicasauna.se** får skicka till **info@scandica.se**. Ingen separat mejlnyckel behövs. Vid ett osäkert resultat kontrollerar du inkorgen innan du manuellt skickar igen. Kundens offertförfrågan sparas i D1 före aviseringen.
+
 ## Säljarpanel och offertmejl
 
 1. Öppna den nya adressen med `/administration` sist.
 2. Tryck ⌘⇧G i Finder och öppna `~/.scandica-sauna/saljarnyckel.json` i en textredigerare. Kopiera de 64 tecknen för `SAUNA_ADMIN_KEY` utan citattecken. Spara nyckeln i en lösenordshanterare. Dela aldrig filen eller nyckeln i GitHub, mejl eller chatt.
-3. Logga in och välj **Skicka testmejl**. Kontrollera inkorgen och skräpposten för **info@scandica.se**. Om FormSubmit skickar en aktiveringslänk, bekräfta adressen och skicka ett nytt test.
+3. Logga in. Du kan välja **Skicka testmejl** och kontrollera inkorgen för **info@scandica.se**. Testet är frivilligt och skapar inget kundärende.
 4. Gör en offertförfrågan med egna testuppgifter på startsidan. Kontrollera att samma referens syns både i säljarpanelen och i inkorgen. Om ett mejl uteblir finns den sparade förfrågan kvar i panelen.
 5. Kontrollera att du kan skapa en offert och öppna den som kund i ett privat webbläsarfönster. Använd samma e-postadress som i förfrågan. Avsluta före ett bindande beställningssteg när du bara testar.
 

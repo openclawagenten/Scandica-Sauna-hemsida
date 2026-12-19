@@ -9,14 +9,21 @@ for(const sql of readdirSync("drizzle").filter(f=>f.endsWith(".sql")).sort())mem
 const outbox=[],pending=[]
 global.runLater=p=>pending.push(p)
 const adminKey=crypto.randomUUID().replaceAll("-","")+crypto.randomUUID().replaceAll("-","")
-global.testEnv={SAUNA_ADMIN_KEY:adminKey}
-let nextResponse={success:"true"}
-global.fetch=async (url,options)=>{
- outbox.push({url,body:JSON.parse(options.body),headers:options.headers})
- if(nextResponse instanceof Error)throw nextResponse
- if(nextResponse instanceof Response)return nextResponse.clone()
- return Response.json(nextResponse)
-}
+const config=JSON.parse(readFileSync("wrangler.jsonc","utf8"))
+const sender="offert@scandicasauna.se",recipient="info@scandica.se"
+assert.equal(config.vars.SCANDICA_MAIL_FROM,sender)
+assert.deepEqual(config.send_email,[{name:"EMAIL",destination_address:recipient,allowed_sender_addresses:[sender]}])
+const success={messageId:"mock-receipt"}
+const mailError=code=>Object.assign(new Error("Hidden "+adminKey),{code})
+let nextResponse=success
+const mockEmail={async send(message){
+  outbox.push(message)
+  if(nextResponse instanceof Error)throw nextResponse
+  return nextResponse
+}}
+global.testEnv={SAUNA_ADMIN_KEY:adminKey,EMAIL:mockEmail,SCANDICA_MAIL_FROM:sender}
+let externalCalls=0
+global.fetch=async ()=>{externalCalls++;throw Error("No external HTTP allowed")}
 global.dbStub=drizzle(async (q,args,method)=>{
  const stm=memory.prepare(q)
  if(method==="run"){stm.run(...args);return {rows:[]}}
@@ -103,24 +110,23 @@ for(const [model,base,steel] of [[1,110000,114000],[2,79000,83000],[3,67000,7100
  assert.equal(fire,row.fire);assert.equal(metal,row.metal)
  assert.equal(row.extra,0);assert.deepEqual(row.configuration.items,[])
  assert.equal(row.mailStatus,"accepted")
- const messages=outbox.filter(m=>m.body.Referens===one.id)
+ const messages=outbox.filter(m=>m.subject.includes(one.id))
  assert.equal(messages.length,1)
- assert.equal(messages[0].url,"https://formsubmit.co/ajax/info@scandica.se")
- assert.equal(messages[0].body._url,"https://example.test/")
- assert.equal(messages[0].body._url,messages[0].headers.Referer)
- assert.equal(messages[0].body.name,"Scandica Sauna")
- assert.equal(messages[0].body._captcha,undefined)
- assert.equal(messages[0].body.Bastu,"SCANDICA SAUNA "+model)
- for(const v of [test.email,name,lead.phone,lead.zip,test.key])assert.ok(!JSON.stringify(messages[0].body).includes(v))
+ const [msg]=messages
+ assert.deepEqual(msg.from,{name:"Scandica Sauna",email:sender})
+ assert.equal(msg.to,recipient)
+ assert.ok(msg.text.includes("SCANDICA SAUNA "+model))
+ assert.ok(msg.text.includes("https://example.test/administration#"+one.id))
+ for(const v of [test.email,name,lead.phone,lead.zip,test.key,adminKey])assert.ok(!JSON.stringify(msg).includes(v))
  cookie=""
 }
 assert.equal(outbox.length,12)
-nextResponse={success:"false",message:"Please activate your form"}
+nextResponse=mailError("E_RECIPIENT_PLAN_RESTRICTED")
 const {id}=await call(lead,201)
 await call({action:"mailRetry",id},403)
 cookie=seller
-assert.equal((await call({action:"inbox"})).orders.find(o=>o.id===id).mailStatus,"activation")
-nextResponse={success:"true"}
+assert.equal((await call({action:"inbox"})).orders.find(o=>o.id===id).mailStatus,"failed")
+nextResponse=success
 assert.equal((await call({action:"mailRetry",id})).status,"accepted")
 await call({action:"mailRetry",id},409)
 cookie=""
@@ -271,33 +277,35 @@ const savedRow=(await call({action:"inbox"})).orders.find(o=>o.id===saved.id)
 assert.equal(savedRow.mailStatus,"unknown")
 assert.equal(savedRow.configuration.brown,true)
 assert.equal(savedRow.phone,lead.phone)
-nextResponse={success:true}
+nextResponse=success
 assert.equal((await call({action:"mailRetry",id:saved.id})).status,"accepted")
-assert.match(outbox.at(-1).body.Fasad,/Brunt trä/)
-assert.equal((await call({action:"mailTest"})).status,"accepted")
-assert.equal(outbox.at(-1).body._url,"https://example.test/")
-assert.match(outbox.at(-1).body.message,/test från säljarpanelen/)
+assert.match(outbox.at(-1).text,/Brunt trä/)
+assert.equal((await call({action:"mailTest",to:"other@example.test",from:"other@example.test",subject:"override"})).status,"accepted")
+assert.equal(outbox.at(-1).to,recipient)
+assert.equal(outbox.at(-1).from.email,sender)
+assert.match(outbox.at(-1).text,/test från säljarpanelen/)
 assert.ok(!JSON.stringify(outbox.at(-1)).includes(adminKey))
+const beforeConfig=outbox.length
+for(const field of ["EMAIL","SCANDICA_MAIL_FROM"]){
+ const value=global.testEnv[field]
+ delete global.testEnv[field]
+ assert.deepEqual(await call({action:"mailTest"}),{status:"failed",reason:"configuration"})
+ global.testEnv[field]=value
+}
+assert.equal(outbox.length,beforeConfig)
 const cases=[
- [new Response("Denied",{status:403}),{status:"failed",http:403,reason:"forbidden"}],
- [new Response("Challenge",{status:403,headers:{"cf-mitigated":"challenge"}}),{status:"failed",http:403,reason:"challenge"}],
- [new Response(null,{status:302,headers:{location:"https://other.example/"}}),{status:"unknown",http:302,reason:"redirect"}],
- [new Response(null,{status:429}),{status:"failed",http:429,reason:"rate"}],
- [new Response(null,{status:429,headers:{"Retry-After":"120"}}),{status:"failed",http:429,reason:"rate",retryAfterSeconds:120}],
- [new Response(null,{status:429,headers:{Date:"Wed, 21 Oct 2015 07:25:00 GMT","Retry-After":"Wed, 21 Oct 2015 07:28:00 GMT"}}),{status:"failed",http:429,reason:"rate",retryAfterSeconds:180}],
- ...["-1","1.5","bad value","Wed, 21 Oct 2015 07:28:00 GMT","9".repeat(42)].map(value=>
-    [new Response(null,{status:429,headers:{"Retry-After":value}}),{status:"failed",http:429,reason:"rate"}]),
- [new Response(null,{status:503}),{status:"failed",http:503,reason:"service"}],
- [Response.json({success:true},{status:422}),{status:"failed",http:422,reason:"invalid"}],
- [{success:"false",message:"Make sure you open this page through a web server"},{status:"failed",http:200,reason:"origin"}],
- [{success:false,message:"You must complete the CAPTCHA"},{status:"failed",http:200,reason:"challenge"}],
- [{success:false,message:"Please confirm you are human"},{status:"failed",http:200,reason:"challenge"}],
- [{success:"true",message:"Your form has already been activated"},{status:"accepted",http:200}],
- [{success:"true",message:"This form needs activation"},{status:"activation",http:200}],
- [{success:"false",message:"Rejected "+adminKey},{status:"failed",http:200,reason:"rejected"}],
- [{success:"false",message:"Please activate your form"},{status:"activation",http:200}],
- [new Response("HTML"),{status:"unknown",http:200,reason:"unexpected"}],
- [new Error("Timeout"),{status:"unknown",reason:"network"}]
+ [mailError("E_SENDER_DOMAIN_NOT_CONFIGURED"),{status:"failed",reason:"sender"}],
+ [mailError("E_SENDER_NOT_VERIFIED"),{status:"failed",reason:"sender"}],
+ [mailError("E_EMAIL_SENDING_NOT_READY"),{status:"failed",reason:"pending"}],
+ [mailError("E_RECIPIENT_NOT_ALLOWED"),{status:"failed",reason:"recipient"}],
+ [mailError("E_RECIPIENT_PLAN_RESTRICTED"),{status:"failed",reason:"recipient"}],
+ [mailError("E_RECIPIENT_SUPPRESSED"),{status:"failed",reason:"blocked"}],
+ [mailError("E_DELIVERY_FAILED"),{status:"failed",reason:"delivery"}],
+ [mailError("E_RATE_LIMIT_EXCEEDED"),{status:"failed",reason:"rate"}],
+ [mailError("E_INTERNAL_SERVER_ERROR"),{status:"unknown",reason:"service"}],
+ [{messageId:""},{status:"unknown"}],
+ [{},{status:"unknown"}],
+ [mailError("OTHER"),{status:"unknown"}]
 ]
 const count=(await call({action:"inbox"})).orders.length
 for(const [response,expected] of cases){
@@ -307,8 +315,8 @@ for(const [response,expected] of cases){
   assert.equal(outbox.length,sent+1)
 }
 assert.equal((await call({action:"inbox"})).orders.length,count)
-nextResponse={success:true}
-console.log("Pass: one request per test, identical form address, private seller diagnostics and no test orders.")
+nextResponse=success
+console.log("Pass: Cloudflare sender and recipient, one send per test, private seller diagnostics and no test orders.")
 const old=(await call({...quote,id:saved.id})).offer
 memory.prepare("UPDATE forfragningar SET giltig_till=? WHERE referens=?").run("2020-01-01",saved.id)
 cookie=""
@@ -325,3 +333,4 @@ const cancellation={action:"withdraw",ref:id,email:a.email,name}
 for(let i=0;i<10;i++)await call(cancellation,201)
 await call(cancellation,429)
 console.log("Pass: saved on mail outage, recovery, expired order refusal, double-submit protection and request limits. No external emails.")
+assert.equal(externalCalls,0)

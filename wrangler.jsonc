@@ -6,6 +6,16 @@
   "compatibility_flags": ["nodejs_compat"],
   "workers_dev": true,
   "preview_urls": false,
+  "vars": {
+    "SCANDICA_MAIL_FROM": "offert@scandicasauna.se"
+  },
+  "send_email": [
+    {
+      "name": "EMAIL",
+      "destination_address": "info@scandica.se",
+      "allowed_sender_addresses": ["offert@scandicasauna.se"]
+    }
+  ],
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
