@@ -1,0 +1,96 @@
+// Lokalt efter npm run build med samma Playwright-installation som tests/tour.cjs.
+const assert=require("node:assert/strict")
+const path=require("node:path")
+const {webkit,chromium,devices}=require("playwright")
+const origin="https://scandica.test"
+const amounts=async selector=>(await selector.allTextContents()).map(s=>Number(s.replace(/\D/g,"")))
+
+async function test(engine,device,executablePath){
+ const browser=await engine.launch({executablePath})
+ try{
+  const page=await browser.newPage({...devices[device],reducedMotion:"reduce"})
+  page.setDefaultTimeout(7500)
+  const errors=[]
+  page.on("pageerror",error=>errors.push(error.message))
+  await page.route("**/*",route=>{
+   const url=new URL(route.request().url())
+   if(url.origin!==origin||url.pathname.startsWith("/api/")){
+    errors.push("Oväntat anrop "+url.pathname)
+    return route.abort()
+   }
+   const file=url.pathname==="/"?"/index.html":url.pathname+(path.extname(url.pathname)?"":".html")
+   return route.fulfill({path:path.resolve("dist"+file)})
+  })
+  const locate=s=>page.locator(s)
+  const tap=s=>locate(s).tap()
+  await page.clock.install()
+  await page.goto(origin+"/")
+  await page.waitForFunction(()=>sessionStorage.getItem("scandica-vinter-2026"))
+  assert.equal(await locate(".winter-offer").count(),0)
+  assert.deepEqual(await amounts(locate(".model-card s")),[110000,79000,67000])
+  assert.deepEqual(await amounts(locate(".model-card strong")),[101200,72680,61640])
+  await tap(".collection .switcher button:nth-child(2)")
+  assert.deepEqual(await amounts(locate(".model-card strong")),[104880,76360,65320])
+  await tap(".header-quote")
+  await page.clock.fastForward(15500)
+  assert.equal(await locate(".winter-offer").count(),0)
+  await tap(".inquiry .close")
+  await locate(".winter-offer").waitFor()
+  await tap(".winter-close")
+  await locate(".winter-tab").waitFor()
+  await page.clock.fastForward(30000)
+  assert.equal(await locate(".winter-offer").count(),0)
+  await tap(".winter-tab")
+  await tap(".winter-offer a")
+  assert.equal(new URL(page.url()).hash,"#modeller")
+  await tap(".model-actions button")
+  assert.deepEqual(await amounts(locate(".comparison .winter-figures strong")),[101200,72680,61640,104880,76360,65320])
+  await tap(".comparison .close")
+  await tap(".model-actions a")
+  assert.equal(new URL(page.url()).hash,"#visning")
+  const destination=await locate(".visit-invitation a").getAttribute("href")
+  assert.equal(new URL(destination).searchParams.get("destination"),"Skattagårdsvägen 8, 311 60 Ullared, Sverige")
+  await tap(".card1")
+  await locate(".product-main").waitFor()
+  const visit=await locate(".visit-button").boundingBox()
+  const call=await locate(".ask-us").boundingBox()
+  assert.ok(visit.x+visit.width<=call.x && visit.y===call.y)
+  await tap(".visit-button")
+  await page.waitForFunction(()=>document.querySelector(".visit-map img")?.naturalWidth>0)
+  assert.equal(await locate(".visit-dialog .map-route").getAttribute("href"),destination)
+  assert.equal(await locate(".winter-tab").isVisible(),false)
+  await tap(".visit-dialog .close")
+  await tap(".accessories summary")
+  await tap('button[aria-label*="Öka antal – Dubbelt"]')
+  await tap(".accessories summary")
+  assert.deepEqual(await amounts(locate(".config .winter-figures strong")),[106580,106580])
+  await tap(".winter-tab")
+  await tap(".winter-offer button.pill")
+  await locate(".inquiry").waitFor()
+  assert.deepEqual(await amounts(locate(".inquiry .winter-figures s")),[115700])
+  assert.deepEqual(await amounts(locate(".inquiry .winter-figures strong")),[106580])
+  assert.equal(await page.evaluate(()=>document.body.scrollWidth<=innerWidth),true)
+  // Visa besparingen i nya offerter men räkna aldrig om en äldre offert.
+  for(const price of [104880,114000]){
+   const offer={id:"SS-000000000001",model:1,metal:true,price,extra:1700,shipping:1600,expires:"2099-12-31",name:"Exempel",email:"test@example.test"}
+   await page.route(origin+"/api/butik",route=>{
+    assert.equal(route.request().postDataJSON().action,"view")
+    return route.fulfill({json:{offer}})
+   },{times:1})
+   await page.goto(origin+"/offert#test-"+price)
+   await locate("input[type=email]").fill(offer.email)
+   await tap(".shopform button")
+   await locate(".invoice").waitFor()
+   assert.deepEqual(await amounts(locate(".invoice p:last-child strong:last-child")),[price+3300])
+   assert.deepEqual(await amounts(locate(".invoice s")),price===104880?[114000]:[])
+   assert.equal(await locate(".winter-tab,.winter-offer").count(),0)
+  }
+  assert.deepEqual(errors,[])
+  console.log(engine.name(),device,"OK – priser, jämförelse, karta, popup, tillval och offert.")
+ }finally{await browser.close()}
+}
+async function run(){
+ await test(webkit,"iPhone 13",webkit.executablePath())
+ await test(chromium,"Pixel 7",process.env.CHROMIUM_PATH)
+}
+run().catch(error=>{console.error(error);process.exitCode=1})

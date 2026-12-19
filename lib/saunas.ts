@@ -15,7 +15,12 @@ export const models=[
  {id:3,base:67000,metal:71000,width:"2,00",depth:"2,00",area:"4,00",heading:"Kompakt",short:"Fyra sittplatser på fyra kvadratmeter",text:"Vår minsta bastu har plats för upp till fyra personer. Med glasdörr och fönster på framsidan blir det lätt att hitta en plats även i en mindre trädgård.",door:"På framsidan",extra:"Den kvadratiska formen gör modellen enkel att placera i ett hörn. Planera för fri yta framför glasdörren.",woodCover:"tre-tra",metalCover:"tre-plat"}
 ]
 export type Model=typeof models[number]
-export function cost(model:Model,metal:boolean){return metal?model.metal:model.base}
+// Vinterpriset gäller hela bastun med vald fasad. Tillval och frakt läggs på efteråt.
+export const winterDiscount=8
+export function regularCost(model:Model,metal:boolean){return metal?model.metal:model.base}
+export function cost(model:Model,metal:boolean){
+ return Math.round(regularCost(model,metal)*(100-winterDiscount)/100)
+}
 export function size(model:Model){return model.width+" × "+model.depth+" m"}
 export function facade(metal:boolean,brown=false){
  const finish=brown?"brun":"svart"

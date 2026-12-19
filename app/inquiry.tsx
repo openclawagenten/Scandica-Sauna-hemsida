@@ -3,6 +3,7 @@ import {useRef,useState,type ReactNode} from "react"
 import {Check,Flame,Zap} from "lucide-react"
 import {useNight} from "./lighting"
 import {Modal,Switcher,Colours,PhoneLink} from "./common"
+import {WinterPrice} from "./winter"
 import {Accessories} from "./accessories"
 import {configuration,extrasTotal,type Counts} from "@/lib/options"
 import {colourName,cost,cover,finishName,heatName,mail,modelName,models,money,picture,type Model} from "@/lib/saunas"
@@ -36,7 +37,7 @@ export function Request({m,metal,fire,brown,counts,close,children}:{close:()=>vo
  <div className={custom?"inquiry-columns":""}>
  {custom&&<fieldset className="inquiry-options" disabled={status==="wait"}>{children}</fieldset>}
  <div>
- {custom?<div className="quick-total" aria-live="polite"><strong>Från {money(cost(m,metal)+extras)}</strong><span>inkl. moms</span></div>:<div className="selected-product"><img src={picture(cover(m,metal,fire,brown,night))} alt="" style={{objectPosition:metal&&m.id===1?"94%":"center"}}/><div><strong>{modelName(m.id)}</strong><p>{finishName(metal)} · {colourName(brown)} · {heatName(fire)}</p><p>Från {money(cost(m,metal)+extras)} inkl. moms</p></div></div>}
+ {custom?<div className="quick-total" aria-live="polite"><WinterPrice m={m} metal={metal} extras={extras} details/></div>:<div className="selected-product"><img src={picture(cover(m,metal,fire,brown,night))} alt="" style={{objectPosition:metal&&m.id===1?"94%":"center"}}/><div><strong>{modelName(m.id)}</strong><p>{finishName(metal)} · {colourName(brown)} · {heatName(fire)}</p><WinterPrice m={m} metal={metal} extras={extras} details/></div></div>}
  {!custom&&config.items.length>0&&<div className="quote-lines">{config.items.map(o=><p key={o.label}><span>{o.qty>1?o.qty+" × ":""}{o.label}</span><span>{money(o.price*o.qty)}</span></p>)}</div>}
  {receipt?<div className="success" role="status"><p>Din referens är <b>{receipt}</b>. Spara den gärna. Vi återkommer med besked om din bastu, tillval och leverans. Du har inte gjort en bindande beställning.</p><button className="pill dark" onClick={close}>{children?"Stäng":"Tillbaka till bastun"}</button></div>:
  <form method="post" className="shopform" onSubmit={submit}>
@@ -69,7 +70,7 @@ export function HomeRequest({initial,close}:{initial:Pick<Selection,"m"|"metal"|
    </button>)}
   </div>
   <div className="config quick-config">
-   <div className="opt-title">Fasad<span>{metal?"+"+money(m.metal-m.base):"Standard"}</span></div>
+   <div className="opt-title">Fasad<span>{metal?"+"+money(cost(m,true)-cost(m,false)):"Standard"}</span></div>
    <Switcher metal={metal} setMetal={change}/>
    <Colours metal={metal} brown={brown} onChange={tint}/>
    <div className="opt-title">Värmekälla<span>{fire?"Tillval":"Ingår"}</span></div>

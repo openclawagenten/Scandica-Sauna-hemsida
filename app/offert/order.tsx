@@ -4,7 +4,7 @@ import {Check,Download} from "lucide-react"
 import {describe,localDate,receipt,saveReceipt,send,time,total} from "@/lib/shop"
 import type {Inquiry} from "@/db/schema"
 import {selectedOptions} from "@/lib/options"
-import {cover,call,mail,models,money,picture,size} from "@/lib/saunas"
+import {cover,call,cost,mail,models,money,picture,regularCost,size} from "@/lib/saunas"
 import {Terms} from "@/app/terms"
 import {useNight} from "@/app/lighting"
 import {Info,PhoneLink} from "@/app/common"
@@ -37,7 +37,11 @@ export default function Order(){
  {a.configuration?.items.length?<div><h3>Valda tillbehör</h3><p className="pre">{selectedOptions(a.configuration)}</p></div>:null}
  <div><h3>Leverans och betalning</h3><p className="pre">{a.terms}</p></div>
  <div><h3>Dina uppgifter</h3><p>{a.name} · {a.email} · {a.phone}<br/>{a.address} {a.zip}, Sverige</p></div>
- <div className="invoice"><p>Grundpris <span>{money(a.price)}</span></p><p>Tillval och värmekälla <span>{money(a.extra??0)}</span></p><p>Frakt och lossning enligt offert <span>{money(a.shipping??0)}</span></p><p><strong>Totalt inklusive moms</strong><strong>{money(total(a))}</strong></p></div>
+ <div className="invoice">
+ {!a.bought&&!expired&&a.price===cost(m,a.metal)?<p className="invoice-winter">Bastu med vinterrabatt
+  <span><small>Tidigare lägsta pris <s>{money(regularCost(m,a.metal))}</s></small> <strong>{money(a.price)}</strong></span>
+ </p>:<p>Grundpris <span>{money(a.price)}</span></p>}
+ <p>Tillval och värmekälla <span>{money(a.extra??0)}</span></p><p>Frakt och lossning enligt offert <span>{money(a.shipping??0)}</span></p><p><strong>Totalt inklusive moms</strong><strong>{money(total(a))}</strong></p></div>
  <p>Vid ångrat köp är kostnaden för returtransport {money(a.returns??0)}. Se fullständiga villkor nedan.</p>
  <Info title="Köpvillkor och ångerblankett"><Terms/></Info>
  <button className="pill outline" onClick={()=>saveReceipt(a.id,receipt(a))}><Download size={18}/>{a.bought?"Spara beställningsbekräftelse":"Spara offert och villkor"}</button>

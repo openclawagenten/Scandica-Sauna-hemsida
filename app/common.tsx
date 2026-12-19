@@ -7,7 +7,7 @@ import {cover,models,modelName,call,phone,mail,productUrl,picture,colourName} fr
 export function Brand(){
 return <a className="brand" href="/" aria-label="Scandica Sauna, startsida"><svg width="48" height="48" viewBox="0 0 52 50" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" aria-hidden="true"><path d="M12 35C25 21 5 20 17 7M24 35C39 19 14 17 29 2M36 35C49 21 29 20 41 7M4 42H48M10 48H42"/></svg><span>SCANDICA<small>SAUNA</small></span></a>
 }
-export function PhoneLink({className="",prefix=""}:{className?:string,prefix?:string}){
+export function PhoneLink({className="",prefix=""}:{className?:string,prefix?:ReactNode}){
 return <a className={"phone "+className} href={call} aria-label={"Ring Christer T-Juneborg på "+phone}><Phone size={17} strokeWidth={1.7}/><span>{prefix}{phone}</span><img className="portrait" src={picture("christer")} alt="" width="36" height="36"/></a>
 }
 export function Header({home=false,onRequest}:{home?:boolean,onRequest?:()=>void}){
@@ -31,13 +31,13 @@ return <>
  <nav className="desktop" aria-label="Huvudmeny">
  <div className="nav-item">
  <button className="models-link" onClick={()=>show(!drop)} aria-expanded={drop}>Våra bastur <ChevronDown size={16}/></button>
- {drop&&<div className="dropdown" onClick={()=>show(false)}>{models.map(m=><a key={m.id} href={productUrl(m.id)}><img alt="" src={picture(cover(m,false,false,false,night))}/><span>{modelName(m.id)}<small>{m.heading} · {m.area} m²</small></span></a>)}<a href="/#modeller">Jämför alla modeller</a></div>}
+ {drop&&<div className="dropdown" onClick={()=>show(false)}>{models.map(m=><a key={m.id} href={productUrl(m.id)}><img alt="" src={picture(cover(m,false,false,false,night))}/><span>{modelName(m.id)}<small>{m.heading} · {m.area} m²</small></span></a>)}<a href="/#modeller">Jämför alla modeller</a><a href="/#visning">Se bastun i Ullared</a></div>}
  </div>{links}</nav>
  <div className="bar-actions"><PhoneLink/>
  {onRequest&&<button type="button" className="pill header-quote" aria-haspopup="dialog" onClick={()=>{toggle(false);show(false);onRequest()}}>Begär offert</button>}
  <button aria-label={menu?"Stäng meny":"Öppna meny"} className="menu-toggle" onClick={()=>toggle(!menu)} aria-expanded={menu}>{menu?<X/>:<Menu/>}</button></div>
  </div>
- {menu&&<nav aria-label="Mobilmeny" onClick={()=>toggle(false)} className="mobile-nav"><a href="/#modeller">Våra bastur</a>{models.map(m=><a className="small-product" key={m.id} href={productUrl(m.id)}><img alt="" src={picture(cover(m,false,false,false,night))}/>{modelName(m.id)}</a>)}{links}<PhoneLink/></nav>}
+ {menu&&<nav aria-label="Mobilmeny" onClick={()=>toggle(false)} className="mobile-nav"><a href="/#modeller">Våra bastur</a>{models.map(m=><a className="small-product" key={m.id} href={productUrl(m.id)}><img alt="" src={picture(cover(m,false,false,false,night))}/>{modelName(m.id)}</a>)}<a href="/#visning">Se bastun i Ullared</a>{links}<PhoneLink/></nav>}
  </header>
  </>
 }
@@ -79,7 +79,7 @@ return <footer id="kontakt">
  <div className="foot-cols"><div><Brand/></div>
  <div><strong>Våra bastur</strong>{models.map(m=><a key={m.id} href={productUrl(m.id)}>Scandica Sauna {m.id}</a>)}</div>
  <div><strong>Hjälp inför köpet</strong><a href="/#material">Material och isolering</a><a href="/#guide">Bastuguiden</a><a href="/#fragor">Vanliga frågor</a><a href="/kopvillkor">Köpvillkor och leverans</a></div>
- <div><strong>Kundservice</strong><a href="/angra">Ångra köp</a><a href="/integritet">Integritet</a><a href={"mailto:"+mail}>Kontakta oss</a></div>
+ <div><strong>Kundservice</strong><a href="/#visning">Se bastun i Ullared</a><a href="/angra">Ångra köp</a><a href="/integritet">Integritet</a><a href={"mailto:"+mail}>Kontakta oss</a></div>
  </div>
  <div className="footnote">© Scandica Sauna</div>
  </div>

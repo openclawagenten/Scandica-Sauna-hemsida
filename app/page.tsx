@@ -1,13 +1,15 @@
 "use client"
 import {useState} from "react"
-import {Play,Plus,Columns2,Maximize2,ChevronDown} from "lucide-react"
-import {models,modelName,cover,picture,money,cost,size,questions,productUrl} from "@/lib/saunas"
+import {Play,Plus,Columns2,Maximize2,ChevronDown,MapPin} from "lucide-react"
+import {models,modelName,cover,picture,money,size,questions,productUrl,winterDiscount} from "@/lib/saunas"
 import {Header,Footer,Switcher,Colours,Controls,Modal,Info,useSwipe} from "./common"
 
 import {LightSwitch,LightPair,useNight} from "./lighting"
 import {Tour} from "./tour"
 import {Climate} from "./climate"
 import {Reviews} from "./reviews"
+import {Visit} from "./visit"
+import {WinterOffer,WinterPrice,saving} from "./winter"
 import {HomeRequest} from "./inquiry"
 
 const slides=["Bastu med förrum vid en insjö","Bastu med panoramafönster och sidoentré vid vattnet","Kompakt bastu med falsad plåt i en trädgård"]
@@ -45,22 +47,31 @@ function Hero({tour,active,select}:{tour:(id:number)=>void,active:number,select:
 function Collection({metal,setMetal,brown,setBrown}:{metal:boolean,setMetal:(value:boolean)=>void,brown:boolean,setBrown:(value:boolean)=>void}){
  const [compare,show]=useState(false),night=useNight()
  return <section className="collection section limit" id="modeller">
- <div className="section-head"><div className="collection-intro"><div><p className="kicker">Modeller & priser</p><h2>Våra bastur</h2></div><LightSwitch/></div>
+ <div className="section-head"><div className="collection-intro"><div><p className="kicker">Vintererbjudande · {winterDiscount} % rabatt</p><h2>Våra bastur</h2></div><LightSwitch/></div>
  <div><Switcher metal={metal} setMetal={setMetal}/><Colours metal={metal} brown={brown} onChange={setBrown}/></div></div>
  <div className="products" aria-live="polite">{models.map(m=><a key={m.id} href={productUrl(m.id,metal,false,brown)} className={"model-card card"+m.id}>
  <div className={"model-photo"+(metal&&m.id===1?" panorama":"")}>
   <LightPair dusk={metal&&!brown?heroPhoto(m.id-1,true):picture(cover(m,metal,false,brown,true))}
    day={picture(cover(m,metal,false,brown,false))}
    alt={m.heading+(night?" i kvällsljus, ":" i dagsljus, ")+(brown?"brunt":"svart")+(metal?" trä på fronten och falsad plåt":" trä runt om")}/>
+  <span className="saved-badge">Spara {money(saving({m,metal}))}</span>
  </div>
  <div className="card-title"><h3>{modelName(m.id)}</h3><span>{m.area} m²</span></div>
  <p>{m.short}</p>
- <div className="model-bottom"><strong>Från {money(cost(m,metal))}</strong><span>Visa modell</span></div>
+ <div className="model-bottom"><WinterPrice m={m} metal={metal}/><span className="model-link">Visa modell</span></div>
  </a>)}</div>
- <div className="under-cards"><p>Priser inklusive moms med elaggregat. Frakt och eventuella tillval tillkommer.</p><button className="under-link" onClick={()=>show(true)}><Columns2 size={18}/>Jämför modellerna</button></div>
+ <div className="under-cards">
+  <p>Priserna inkluderar moms och elaggregat. Överstruket pris är det lägsta priset under de 30 dagarna före kampanjen. Frakt och tillval tillkommer.</p>
+  <div className="model-actions"><button className="under-link" onClick={()=>show(true)}><Columns2 size={18}/>Jämför modellerna</button>
+   <a className="under-link" href="#visning"><MapPin size={18}/>Se bastun i Ullared</a></div>
+ </div>
  {compare&&<Modal close={()=>show(false)} label="Jämför modellerna" style="comparison"><p className="kicker">Scandica Sauna</p><h2>Jämför modellerna</h2>
  <div className="compare-grid">{models.map(m=><div key={m.id}><a href={productUrl(m.id,metal,false,brown)}><img alt={m.heading} src={picture(cover(m,metal,false,brown,night))} style={{objectPosition:metal&&m.id===1?"94%":"center"}}/><h3>Sauna {m.id}</h3></a></div>)}</div>
- {[["Bredd × djup",...models.map(size)],["Höjd","2,50 m","2,50 m","2,50 m"],["Entré","Förrum","Sida","Front"],["Glas","Panorama","Panorama","Delad front"],["Träpanel, från",...models.map(m=>money(m.base))],["Falsad plåt, från",...models.map(m=>money(m.metal))],["El, 9 kW","Ingår","Ingår","Ingår"],["Ved","Tillval","Tillval","Tillval"]].map(([label,...row])=><div key={label} className="compare-row"><b>{label}</b><div className="compare-grid">{row.map((v,i)=><span key={i}>{v}</span>)}</div></div>)}
+ {[["Bredd × djup",...models.map(size)],["Höjd","2,50 m","2,50 m","2,50 m"],["Entré","Förrum","Sida","Front"],["Glas","Panorama","Panorama","Delad front"],["El, 9 kW","Ingår","Ingår","Ingår"],["Ved","Tillval","Tillval","Tillval"]].map(([label,...row])=><div key={label} className="compare-row"><b>{label}</b><div className="compare-grid">{row.map((v,i)=><span key={i}>{v}</span>)}</div></div>)}
+ {[false,true].map(pl=> <div className="compare-row" key={String(pl)}><b>{pl?"Falsad plåt":"Träpanel"}, från</b>
+  <div className="compare-grid">{models.map(m=><WinterPrice compact key={m.id} m={m} metal={pl}/>)}</div>
+ </div>)}
+ <p className="hint">Inkl. moms. Överstruket pris är lägsta priset under de 30 dagarna före kampanjen.</p>
  <div className="compare-grid choose">{models.map(m=><a key={m.id} href={productUrl(m.id,metal,false,brown)}>Välj {m.id}</a>)}</div>
  </Modal>}
  </section>
@@ -94,7 +105,8 @@ export default function Home(){
  const [metal,setMetal]=useState(false),[brown,setBrown]=useState(false)
  return <><Header home onRequest={()=>show(true)}/><main id="innehall">
  <Hero tour={tour} active={active} select={select}/>
- <Collection metal={metal} setMetal={setMetal} brown={brown} setBrown={setBrown}/><Climate/><Reviews/><Guide tour={()=>tour(1)}/></main><Footer/>
+ <Collection metal={metal} setMetal={setMetal} brown={brown} setBrown={setBrown}/><Climate/><Reviews/><Guide tour={()=>tour(1)}/><Visit/></main><Footer/>
+ <WinterOffer/>
  {ask&&<HomeRequest initial={{m:models[active],metal,brown}} close={()=>show(false)}/>}
  {showTour>0&&<Tour start={showTour} openingPhoto={heroPhoto(showTour-1,night)} close={()=>tour(0)}/>}</>
 }

@@ -35,8 +35,6 @@
 .quick-inquiry h2{margin-bottom:20px;font-size:clamp(2.35rem,3.8vw,3.35rem)}
 .inquiry-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,4vw,54px);align-items:start}
 .quick-total{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}
-.quick-total strong{font-size:1.55rem;font-weight:500;letter-spacing:-.04em}
-.quick-total span{font-size:.88rem;color:var(--muted)}
 .quick-inquiry .shopform{margin-top:9px}
 .quick-inquiry .shopform label{font-size:.86rem}
 .quick-inquiry .shopform p{font-size:.93rem}

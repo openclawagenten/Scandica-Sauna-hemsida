@@ -4,6 +4,9 @@ import {readFileSync,mkdirSync,readdirSync} from "node:fs"
 import {DatabaseSync} from "node:sqlite"
 import {drizzle} from "drizzle-orm/sqlite-proxy"
 mkdirSync("work",{recursive:true})
+await build({entryPoints:["lib/saunas.ts"],bundle:true,format:"esm",outfile:"work/catalogue.mjs"})
+const page=await import("../work/catalogue.mjs")
+const {models,gallery,cover,productUrl,specs,cost,regularCost,winterDiscount,money}=page
 const memory=new DatabaseSync(":memory:")
 for(const sql of readdirSync("drizzle").filter(f=>f.endsWith(".sql")).sort())memory.exec(readFileSync("drizzle/"+sql,"utf8"))
 const outbox=[],pending=[]
@@ -100,13 +103,17 @@ await call({...lead,model:4},400)
 await call({...lead,zip:"123"},400)
 await call({action:"mailTest"},403)
 assert.equal(outbox.length,0)
+assert.equal(winterDiscount,8)
 for(const [model,base,steel] of [[1,110000,114000],[2,79000,83000],[3,67000,71000]])for(const metal of [false,true])for(const fire of [true,false]){
+ const regular=metal?steel:base, expected=regular*92/100
+ assert.equal(regularCost(models[model-1],metal),regular)
+ assert.equal(cost(models[model-1],metal),expected)
  const test={...lead,model,metal,fire,key:crypto.randomUUID(),price:1,email:"test"+model+"@example.com"}
  const one=await call(test,201)
  assert.equal((await call(test)).id,one.id)
  cookie=seller
  const row=(await call({action:"inbox"})).orders.find(o=>o.id===one.id)
- assert.equal(row.price,metal ? steel : base)
+ assert.equal(row.price,expected)
  assert.equal(fire,row.fire);assert.equal(metal,row.metal)
  assert.equal(row.extra,0);assert.deepEqual(row.configuration.items,[])
  assert.equal(row.mailStatus,"accepted")
@@ -116,6 +123,7 @@ for(const [model,base,steel] of [[1,110000,114000],[2,79000,83000],[3,67000,7100
  assert.deepEqual(msg.from,{name:"Scandica Sauna",email:sender})
  assert.equal(msg.to,recipient)
  assert.ok(msg.text.includes("SCANDICA SAUNA "+model))
+ assert.ok(msg.text.includes(money(expected)+" inkl. moms"))
  assert.ok(msg.text.includes("https://example.test/administration#"+one.id))
  for(const v of [test.email,name,lead.phone,lead.zip,test.key,adminKey])assert.ok(!JSON.stringify(msg).includes(v))
  cookie=""
@@ -143,10 +151,11 @@ const view={action:"view",secret:newer.secret,email}
 await call({...view,email:"example@example.com"},404)
 const access=(await call(view)).offer
 assert.deepEqual(Object.keys(access).sort(),["id","model","metal","fire","configuration","price","name","phone","email","zip","address","terms","extra","shipping","returns","expires","bought"].sort())
-assert.equal(access.price+access.shipping+access.extra,112000)
-const buy={...view,action:"accept",amount:112000,confirmed:true,address:"Testvägen 1, Teststad"}
+assert.equal(access.price,101200)
+assert.equal(access.price+access.shipping+access.extra,103200)
+const buy={...view,action:"accept",amount:103200,confirmed:true,address:"Testvägen 1, Teststad"}
 await call({...buy,confirmed:false},400)
-await call({...buy,amount:110000},409)
+await call({...buy,amount:112000},409)
 const order=(await call(buy)).offer
 assert(order.bought)
 assert.equal((await call({...buy,address:"Testvägen 2, Teststad"})).offer.address,buy.address)
@@ -161,8 +170,22 @@ assert.equal(final.orders.length,13)
 assert.equal(outbox.length,14)
 console.log("Pass: mail delivery with test double, 12 configurations, server pricing vs published amounts, input validation, access controls, duplicate requests, quote revision and expiry, price verification, repeat checkout, order integrity, withdrawal.")
 
-
+// Simulera en förfrågan som sparades före vinterkampanjen.
 cookie=""
+const previousRequest=await call({...lead,key:crypto.randomUUID()},201)
+memory.prepare("UPDATE forfragningar SET grundpris_sek=? WHERE referens=?").run(110000,previousRequest.id)
+cookie=seller
+const previousQuote=(await call({...quote,id:previousRequest.id})).offer
+assert.equal(previousQuote.price,110000)
+cookie=""
+const priorOffer={...buy,secret:previousQuote.secret}
+assert.equal((await call({...priorOffer,action:"view"})).offer.price,110000)
+await call(priorOffer,409)
+const previousOrder=(await call({...priorOffer,amount:112000})).offer
+assert.ok(previousOrder.bought)
+assert.equal(previousOrder.price,110000)
+console.log("Pass: a pre-campaign quote and order keep the original price.")
+
 for(const counts of [{outdoor:-1},{outlet:1.5},{outlet:-1},{outlet:100},{led:2},{oval:0.1},{stones:3},{custom:1}]){
  await call({...lead,key:crypto.randomUUID(),counts},400)
 }
@@ -193,7 +216,7 @@ const req=await call(configLead,201)
 cookie=seller
 const configured=(await call({action:"inbox"})).orders.find(o=>o.id===req.id)
 assert.equal(configured.extra,extras)
-assert.equal(configured.price,71000)
+assert.equal(configured.price,65320)
 assert.equal(configured.configuration.brown,true)
 assert.equal(configured.configuration.items.length,10)
 assert.equal(configured.configuration.items.find(o=>o.label==="Utomhusbelysning").qty,2)
@@ -203,13 +226,11 @@ const open={action:"view",secret:quoted.secret,email}
 const viewed=(await call(open)).offer
 assert.deepEqual(viewed.configuration,configured.configuration)
 assert.equal(viewed.message,undefined)
-const purchased=(await call({...open,action:"accept",amount:71000+extras+4000+1600,confirmed:true,address:"Exempelvägen 4, Uppsala"})).offer
+const purchased=(await call({...open,action:"accept",amount:65320+extras+4000+1600,confirmed:true,address:"Exempelvägen 4, Uppsala"})).offer
 assert(purchased.bought)
 assert.deepEqual(purchased.configuration,configured.configuration)
 console.log("Pass: server-calculated options, validation, colour, counted accessories, wood supplement and checkout.")
 
-await build({entryPoints:["lib/saunas.ts"],bundle:true,format:"esm",outfile:"work/catalogue.mjs"})
-const {models,gallery,cover,productUrl,specs}=await import("../work/catalogue.mjs")
 const covers=new Set()
 for(const m of models)for(const metal of [false,true])for(const fire of [false,true])for(const brown of [false,true])for(const night of [false,true]){
  const shots=gallery(m,metal,fire,brown,night)
@@ -233,7 +254,6 @@ for(const stem of ["christer","forrum","portrait-forrum","ett-vinter",...models.
 }
 console.log("Pass: unique and available photos in all 24 configurations by day and evening and matching URLs.")
 
-const page=await import("../work/catalogue.mjs")
 assert.equal(page.call,"tel:+46706388622")
 assert.equal(page.phone,"+46 70 638 86 22")
 assert.equal(page.phone.replaceAll(" ",""),page.call.slice(4))
