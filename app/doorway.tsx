@@ -8,21 +8,20 @@ const doors=[
  {metal:[.56,.267,.076,.516],wood:[.585,.25,.079,.541]},
  {metal:[.68,.28,.092,.454],wood:[.608,.244,.105,.484]}
 ]
-type Props={model:number,metal:boolean,photo:string,ready:()=>void,finish:()=>void}
-export function Doorway({model,metal,photo,ready,finish}:Props){
+type Props={compact:boolean,model:number,metal:boolean,photo:string,ready:()=>void,finish:()=>void}
+export function Doorway({compact,model,metal,photo,ready,finish}:Props){
  const view=useRef<HTMLDivElement>(null)
  const facade=useRef<HTMLImageElement>(null)
  useEffect(()=>{
   const stage=view.current!,wall=facade.current!
-  const room=stage.closest(".visit")!.querySelector<HTMLImageElement>(".room-image")!
   const motion=window.matchMedia("(prefers-reduced-motion: reduce)")
   if(motion.matches){finish();return}
   let cancelled=false
   const stop=()=>{if(!cancelled)finish()}
-  const timeout=window.setTimeout(stop,4100)
+  let timeout=window.setTimeout(stop,2000)
   function prepare(){
    if(cancelled)return
-   if(!wall.naturalWidth||!room.naturalWidth){stop();return}
+   if(!wall.naturalWidth){stop();return}
    const [x,y,w,h]=model===1&&metal&&["/bilder/ett-plat.webp","/bilder/ett-plat-dag.webp"].includes(photo)?[.469,.340,.065,.398]:doors[model-1][metal?"metal":"wood"]
    const W=stage.clientWidth,H=stage.clientHeight
    const hero=document.querySelector<HTMLImageElement>(".hero-pic.visible img[data-visible=true]")
@@ -47,28 +46,30 @@ export function Doorway({model,metal,photo,ready,finish}:Props){
    stage.style.setProperty("--swing",model===2?"99deg":"-99deg")
    stage.style.setProperty("--bend",model===2?"-2.8deg":"2.8deg")
    if(fromHero&&rect.bottom<H*.85)stage.dataset.short="true"
+   clearTimeout(timeout)
+   timeout=window.setTimeout(stop,compact?1600:2200)
    ready()
   }
-  Promise.all([wall.decode(),room.decode()]).then(prepare,stop)
-  window.addEventListener("resize",stop)
+  wall.decode().then(prepare,stop)
   motion.addEventListener("change",stop)
   return ()=>{
    cancelled=true
    clearTimeout(timeout)
-   window.removeEventListener("resize",stop)
    motion.removeEventListener("change",stop)
   }
- },[model,metal,photo,ready,finish])
+ },[compact,model,metal,photo,ready,finish])
  return <div className="doorway" aria-hidden="true" ref={view}>
-  <div className="entry-travel" onAnimationEnd={e=>{if(e.target===e.currentTarget)finish()}}>
+  <div className={compact?"entry-glide":"entry-travel"} onAnimationEnd={e=>{if(e.target===e.currentTarget)finish()}}>
    <div className="entry-plane">
     <img alt="" className="entry-wall" src={photo} ref={facade} fetchPriority="high"/>
     {photo==="/bilder/ett-plat.webp"&&<img alt="" src="/bilder/ett-skylt.png"/>}
-    <div className="entry-jamb"/>
-    <div className="entry-glass">
-     <img alt="" src={photo}/>
-     <i/>
-    </div>
+    {!compact&&<>
+     <div className="entry-jamb"/>
+     <div className="entry-glass">
+      <img alt="" src={photo}/>
+      <i/>
+     </div>
+    </>}
    </div>
   </div>
  </div>

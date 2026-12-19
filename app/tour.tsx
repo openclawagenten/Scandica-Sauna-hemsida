@@ -1,5 +1,5 @@
 "use client"
-import {useCallback,useEffect,useState,type CSSProperties} from "react"
+import {useCallback,useEffect,useRef,useState,type CSSProperties} from "react"
 import {Plus,ArrowRight,Flame,Zap} from "lucide-react"
 import {doubleOutlet} from "@/lib/options"
 import {models,picture,cover,productUrl,money} from "@/lib/saunas"
@@ -38,6 +38,24 @@ function placement(point:Point){
  return {"--x":x/100,"--y":y/100,"--mx":mx/100,"--my":my/100} as CSSProperties
 }
 
+const reducedMotion="(prefers-reduced-motion: reduce)"
+const portrait="(max-aspect-ratio: 5/4)"
+type Phase="loading"|"opening"|"entering"|"inside"|"waiting"|"out"|"back"
+
+// A dynamically mounted <picture> can fetch both full-sized files in
+// WebKit. Give each room a single source, changing it only at the crop boundary.
+function useRoomFormat(){
+ const [query]=useState(()=>window.matchMedia(portrait))
+ const [tall,setTall]=useState(query.matches)
+ useEffect(()=>{
+  const update=()=>setTall(query.matches)
+  query.addEventListener("change",update)
+  update()
+  return ()=>query.removeEventListener("change",update)
+ },[query])
+ return tall?"tall":"wide"
+}
+
 type TourProps={
  start:number
  openingPhoto?:string
@@ -48,90 +66,122 @@ type TourProps={
  onSelect?:(id:number,fire:boolean)=>void
 }
 export function Tour({start,openingPhoto,startFire=false,metal=true,brown=false,close,onSelect}:TourProps){
- const night=useNight()
+ const night=useNight(),format=useRoomFormat()
  const [id,select]=useState(start), [detail,choose]=useState(0), [hall,setHall]=useState(false),[fire,heat]=useState(startFire)
- const [phase,setPhase]=useState<"loading"|"entering"|"inside">("loading")
- const [toHall,setPassage]=useState<boolean|null>(null)
- const crossing=toHall!==null, returning=toHall===false
- const arrive=useCallback(()=>{if(toHall!==null){setHall(toHall);choose(0)}},[toHall])
- const settle=useCallback(()=>{arrive();setPassage(null)},[arrive])
- // Only reveal the stationary sauna once the foyer has blurred out.
+ // Select the rendering path once. Safari's toolbar can resize the viewport
+ // during a transition. Never construct the 3D room or zooming wall on touch.
+ const [compact]=useState(()=>window.matchMedia("(any-pointer: coarse), (max-width: 980px), (max-height: 560px)").matches||navigator.maxTouchPoints>0)
+ const [phase,setPhase]=useState<Phase>("loading")
+ const [failed,fail]=useState(false),[attempt,retry]=useState(0)
+ const room=useRef<HTMLImageElement>(null),foyer=useRef<HTMLImageElement>(null)
+ const returning=phase==="back",crossing=returning||phase==="out"
+ const busy=phase!=="inside"||failed
+ const arrive=useCallback(()=>{setHall(true);choose(0)},[])
+ const settle=useCallback(()=>{
+  if(crossing){setHall(!returning);choose(0)}
+  setPhase("inside")
+ },[crossing,returning])
+ const enter=useCallback(()=>setPhase("entering"),[])
  useEffect(()=>{
-  if(!returning)return
-  // Recover if the animation is cancelled (e.g. motion settings change).
-  const fallback=window.setTimeout(settle,500)
-  return ()=>window.clearTimeout(fallback)
- },[returning,settle])
- function cross(){
-  if(crossing){settle();return}
-  if(window.matchMedia("(prefers-reduced-motion: reduce)").matches){visit(1,!hall);return}
-  setPassage(!hall)
- }
+  if(failed||(phase!=="loading"&&phase!=="waiting"))return
+  const target=phase==="waiting"&&!hall?foyer.current:room.current
+  if(!target)return
+  // Keep the previous view until the new pixels are ready. Ignore an old
+  // decode when the phone turns, the dialog closes or the visitor retries.
+  let cancelled=false
+  const timer=window.setTimeout(()=>fail(true),15000)
+  target.decode().then(()=>{
+   if(cancelled)return
+   if(window.matchMedia(reducedMotion).matches){
+    if(phase==="waiting"){setHall(!hall);choose(0)}
+    setPhase("inside")
+   }else if(phase==="waiting")setPhase(hall?"back":"out")
+   else setPhase("opening")
+  },()=>{if(!cancelled)fail(true)})
+  return ()=>{cancelled=true;clearTimeout(timer)}
+ },[phase,hall,attempt,failed,format])
  useEffect(()=>{
-  if(id!==1||phase!=="inside"||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return
+  if(compact||id!==1||phase!=="inside"||hall||window.matchMedia(reducedMotion).matches)return
   const files=passageFiles(fire).map(src=>{const img=new Image();img.fetchPriority="low";img.src=src;return img})
   return ()=>{files.length=0}
- },[id,phase,fire])
- const enter=useCallback(()=>setPhase("entering"),[])
- const finish=useCallback(()=>setPhase("inside"),[])
+ },[id,phase,hall,fire,compact])
+ useEffect(()=>{
+  // animationend can be cancelled by system settings or a backgrounded tab.
+  if(!returning&&!(compact&&phase==="out"))return
+  const fallback=window.setTimeout(settle,returning?500:1600)
+  return ()=>window.clearTimeout(fallback)
+ },[phase,returning,compact,settle])
  const details=points(id,fire,hall)
  const count=details.length
  const move=useCallback((d:number)=>choose(n=>(n+d+count)%count),[count])
  const swipe=useSwipe(move)
- function visit(next:number,foyer=false){select(next);choose(0);setHall(foyer)}
+ function visit(next:number){select(next);choose(0);setHall(false)}
  useEffect(()=>{
   const key=(e:KeyboardEvent)=>{
-   if(crossing){
-    if(["Tab","ArrowLeft","ArrowRight","Enter"," "].includes(e.key)){e.preventDefault();settle()}
-    return
-   }
-   if(e.key==="ArrowRight")move(1)
-   if(e.key==="ArrowLeft")move(-1)
-   if(["Tab","ArrowLeft","ArrowRight"].includes(e.key))finish()
+   if(e.key!=="ArrowRight"&&e.key!=="ArrowLeft")return
+   if(crossing||phase==="entering"){settle();return}
+   if(!busy)move(e.key==="ArrowRight"?1:-1)
   }
   window.addEventListener("keydown",key)
   return ()=>window.removeEventListener("keydown",key)
- },[move,finish,crossing,settle])
- const {wide:photo,tall:portrait}=roomFiles(hall,id,fire)
- const alt=hall?"Förrummet med tänd spotlight, sittbänk och glasdörr till höger":"Utsikten från lavarna i Scandica Sauna "+id+" med "+(fire?"vedkamin":"elaggregat")+(id===1?". Genom den inre glasdörren syns ytterdörren i samma fasad som panoramafönstret, till höger om fönstret.":"")
+ },[move,phase,busy,crossing,settle])
+ const sauna=roomFiles(false,id,fire)[format],entry=roomFiles(true,id,fire)[format]
+ const alt="Utsikten från lavarna i Scandica Sauna "+id+" med "+(fire?"vedkamin":"elaggregat")+(id===1?". Genom den inre glasdörren syns ytterdörren i samma fasad som panoramafönstret, till höger om fönstret.":"")
  const jump=hall?"Till bastun":"Se förrum"
- return <Modal close={close} label="Kliv in i bastun" style={"tour "+phase}>
-  <div className={"visit model-"+id+(hall?" foyer":"")+(crossing?" crossing":"")+(returning?" returning":"")} onPointerDown={phase!=="inside"?finish:undefined}>
-   <div className="visit-stage" {...crossing?{onClick:settle}:swipe}>
-    {toHall&&<Passage fire={fire} arrive={arrive} finish={settle}/>}
-    <picture className="room-scene" onAnimationEnd={returning?settle:undefined}>
-     <source media="(max-aspect-ratio: 5/4)" srcSet={portrait}/>
-     <img className="room-image" src={photo} alt={alt} fetchPriority="high"/>
-    </picture>
+ const opening=phase==="opening"||phase==="entering"
+ const starting=phase==="loading"||opening
+ const state=phase==="entering"?"entering":starting?"loading":"inside"
+ const stageEvents=phase==="entering"||crossing?{onClick:settle}:busy?{}:swipe
+ return <Modal close={close} dismissOnBackdrop={false} label="Kliv in i bastun" style={"tour "+state+(failed?" failed":phase==="waiting"?" waiting":"")}>
+  <div className={"visit model-"+id+(compact?" compact":"")+(hall?" foyer":"")+(crossing?" crossing":"")+(returning?" returning":"")}>
+   <div className="visit-stage" {...stageEvents}>
+    {phase==="out"&&!compact&&<Passage fire={fire} arrive={arrive} finish={settle}/>}
+    <div className="room-scene" onAnimationEnd={e=>{
+     if(e.target===e.currentTarget&&returning)settle()
+     if(e.animationName==="turn-into-foyer"&&phase==="out")settle()
+    }}>
+     <picture className="sauna-photo" aria-hidden={hall} key={"room-"+attempt}>
+      <img className="room-image" ref={room} src={sauna} alt={alt} fetchPriority="high" onError={()=>{if(!hall)fail(true)}}/>
+     </picture>
+     {id===1&&!starting&&<picture className="foyer-photo" aria-hidden={!hall} key={"foyer-"+attempt}>
+      <img className="room-image" ref={foyer} src={entry} alt="Förrummet med tänd spotlight, sittbänk och glasdörr till höger" fetchPriority={hall||phase==="waiting"?"high":"low"} onError={()=>{if(hall)fail(true)}}/>
+     </picture>}
+    </div>
     <div className="visit-light"/>
    </div>
-   {phase!=="inside"&&<Doorway model={start} photo={openingPhoto??picture(cover(models[start-1],metal,startFire,brown,night))} metal={metal} ready={enter} finish={finish}/>}
-   <div className="visit-head">
-    <div className="visit-mark">Scandica Sauna <span>Visualisering</span></div>
-    <div className="visit-options model-view" role="group" aria-label="Välj bastu">
-     {models.map(m=><button key={m.id} aria-pressed={id===m.id} onClick={()=>visit(m.id)}>Sauna {m.id}</button>)}
-    </div>
-    <div className="visit-options heating-view" role="group" aria-label="Välj värmekälla">
-     <button aria-pressed={!fire} onClick={()=>{heat(false);setHall(false);choose(1)}}><Zap size={17}/>El</button>
-     <button aria-pressed={fire} onClick={()=>{heat(true);setHall(false);choose(1)}}><Flame size={17}/>Ved</button>
-    </div>
-   </div>
-   <div className="visit-points">
-    {details.map((d,i)=><button onClick={()=>choose(i)} key={i} style={placement(d)} aria-label={d.name} aria-pressed={i===detail} className={"spot spot-"+i+(d.outlet?" outlet-spot":"")}><Plus aria-hidden="true"/></button>)}
-    {id===1&&<button className="room-jump" aria-label={jump} onClick={cross}><span><Plus size={19}/></span>{jump}<ArrowRight size={16}/></button>}
-   </div>
-   <div className="visit-info">
-    <div className="visit-text">
-     <p className="visit-meta">Sauna {id} &nbsp;·&nbsp; {hall?"Förrum":models[id-1].heading}<span> · Visualisering</span></p>
-     <div className="visit-descriptions" aria-live="polite" aria-atomic="true">
-      {details.map((d,i)=><div key={i} aria-hidden={i!==detail}><h2>{d.name}</h2><p>{d.text}</p></div>)}
+   {opening&&<Doorway model={start} compact={compact} ready={enter} photo={openingPhoto??picture(cover(models[start-1],metal,startFire,brown,night))} metal={metal} finish={settle}/>}
+   <div inert={busy}>
+    <div className="visit-head">
+     <div className="visit-mark">Scandica Sauna <span>Visualisering</span></div>
+     <div className="visit-options model-view" role="group" aria-label="Välj bastu">
+      {models.map(m=><button key={m.id} aria-pressed={id===m.id} onClick={()=>visit(m.id)}>Sauna {m.id}</button>)}
+     </div>
+     <div className="visit-options heating-view" role="group" aria-label="Välj värmekälla">
+      <button aria-pressed={!fire} onClick={()=>{heat(false);setHall(false);choose(1)}}><Zap size={17}/>El</button>
+      <button aria-pressed={fire} onClick={()=>{heat(true);setHall(false);choose(1)}}><Flame size={17}/>Ved</button>
      </div>
     </div>
-    <div className="visit-actions">
-     <Controls step={move} label="detalj"/>
-     {onSelect?<button className="pill light" onClick={()=>onSelect(id,fire)}>Välj Sauna {id}</button>:<a className="pill light" href={productUrl(id,metal,fire,brown)}>Visa Sauna {id}</a>}
+    <div className="visit-points">
+     {details.map((d,i)=><button onClick={()=>choose(i)} key={i} style={placement(d)} aria-label={d.name} aria-pressed={i===detail} className={"spot spot-"+i+(d.outlet?" outlet-spot":"")}><Plus aria-hidden="true"/></button>)}
+     {id===1&&<button className="room-jump" aria-label={jump} onClick={()=>setPhase("waiting")}><span><Plus size={19}/></span>{jump}<ArrowRight size={16}/></button>}
+    </div>
+    <div className="visit-info">
+     <div className="visit-text">
+      <p className="visit-meta">Sauna {id} &nbsp;·&nbsp; {hall?"Förrum":models[id-1].heading}<span> · Visualisering</span></p>
+      <div className="visit-descriptions" aria-live="polite" aria-atomic="true">
+       {details.map((d,i)=><div key={i} aria-hidden={i!==detail}><h2>{d.name}</h2><p>{d.text}</p></div>)}
+      </div>
+     </div>
+     <div className="visit-actions">
+      <Controls step={move} label="detalj"/>
+      {onSelect?<button className="pill light" onClick={()=>onSelect(id,fire)}>Välj Sauna {id}</button>:<a className="pill light" href={productUrl(id,metal,fire,brown)}>Visa Sauna {id}</a>}
+     </div>
     </div>
    </div>
   </div>
+  {failed&&<div className="tour-error" role="alert">
+   <p>Bilden kunde inte laddas.</p>
+   <button className="pill light" onClick={()=>{fail(false);retry(n=>n+1)}}>Försök igen</button>
+  </div>}
  </Modal>
 }

@@ -96,7 +96,7 @@ export function Passage({fire,arrive,finish}:Props){
   if(reduced.matches){finish();return}
   let frame=0,stopped=false,swapped=false
   const stop=()=>{if(!stopped)finish()}
-  const deadline=window.setTimeout(stop,time+2300)
+  let deadline=window.setTimeout(stop,4000)
   const length=Math.max(root.clientHeight*.475,root.clientWidth*.50)
   const frameRatio=Math.min(1,root.clientWidth/root.clientHeight)
 
@@ -135,6 +135,8 @@ export function Passage({fire,arrive,finish}:Props){
   const images=passageFiles(fire).map(src=>{const img=new Image();img.src=src;return img})
   Promise.all(images.map(img=>img.decode())).then(()=>{
    if(stopped)return
+   clearTimeout(deadline)
+   deadline=window.setTimeout(stop,time+400)
    const start=performance.now()
    const tick=(now:number)=>{
     if(stopped)return

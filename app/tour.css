@@ -7,16 +7,18 @@
  --text-max:min(38vw,600px);
  --line-height:1.5;
  --button:46px;
- inset:0;margin:0;width:100%;height:100dvh;max-height:none;max-width:none;
+ inset:0;margin:0;width:100%;height:100vh;height:100dvh;max-height:none;max-width:none;
  background:none;color:#fff;overflow:hidden;border:0;border-radius:0;animation:none;
 }
 .modal.tour::backdrop{background:transparent;backdrop-filter:none}
 .tour .modal-body,.visit,.visit-stage,.visit-points,.room-scene,.visit-light{
  position:absolute;inset:0;padding:0;margin:0;
 }
-.visit{isolation:isolate;overflow:hidden;container-type:size}
+.visit{overscroll-behavior:none;isolation:isolate;overflow:hidden;container-type:size}
 .visit-stage{z-index:-1;overflow:hidden;touch-action:pan-y;perspective:92vmax;background:#25180e}
-.room-scene{display:block}
+.compact .visit-stage{perspective:none;touch-action:pinch-zoom}
+.room-scene picture{display:block;position:absolute;inset:0}
+.room-scene picture[aria-hidden=true]{visibility:hidden}
 .room-image{width:100%;height:100%;object-fit:cover;object-position:50% 50%}
 .visit-light{
  background:linear-gradient(to bottom,rgba(8,10,9,.60),rgba(8,10,9,.31) 11%,transparent 29%,transparent 66%,rgba(12,9,5,.12) 76%,rgba(9,8,5,.61)),
@@ -70,13 +72,16 @@
  left:clamp(var(--guard),var(--anchor-x),100% - var(--guard));
  top:clamp(calc(var(--top) + var(--head) + var(--guard) + 10px),var(--anchor-y),100% - var(--guard));
 }
-.spot[aria-pressed=true],.spot:hover,.room-jump:hover span{background:#fffcf6;color:var(--ink)}
+.spot[aria-pressed=true]{background:#fffcf6;color:var(--ink)}
+@media(hover:hover) and (pointer:fine){
+ .spot:hover,.room-jump:hover span{background:#fffcf6;color:var(--ink)}
+}
 .spot svg,.room-jump span svg{width:22px;height:22px}
 .room-jump{right:7%;top:37%;min-height:44px;font-size:1rem;gap:9px;font-weight:600;text-shadow:0 1px 8px #170e02,0 2px 3px #160e04}
 .foyer .room-jump{top:43%;right:9%}
 /* Keep the outlet in the crop on wide screens, tracking the photo and its points together. */
-.foyer{--bench-shift:max(0px,39.45cqw - 75cqh)}
-.foyer .room-image{object-position:center calc(17% - var(--bench-shift))}
+.model-1{--bench-shift:max(0px,39.45cqw - 75cqh)}
+.foyer-photo .room-image{object-position:center calc(17% - var(--bench-shift))}
 .foyer .spot{
  --w:max(100cqw,133.34cqh);--h:max(100cqh,75cqw);
  --anchor-y:calc(17% + (var(--y) - .17) * var(--h) - var(--bench-shift));
@@ -102,13 +107,13 @@
 .visit-actions .round{border-color:#fffc;background:#1710072e;backdrop-filter:blur(8px)}
 .visit-actions .pill{min-height:50px}
 @media(min-aspect-ratio: 16/9){
- .visit:not(.foyer) .room-image{object-position:center 88%}
+ .visit .sauna-photo .room-image{object-position:center 88%}
  .visit:not(.foyer) .spot{--anchor-y:calc(88% + (var(--y) - .88) * var(--h))}
  .visit:not(.foyer) .spot-0,.visit:not(.foyer) .spot-3{top:clamp(calc(var(--head) + 12%),var(--anchor-y),52%)}
 }
 @media(max-aspect-ratio:5/4){
  .visit .room-image{object-position:50% 54%}
- .visit.foyer .room-image{object-position:77% 54%}
+ .visit .foyer-photo .room-image{object-position:77% 54%}
  .visit.model-3 .room-image{object-position:63% 54%}
  .visit .spot{
   --w:max(100cqw,56.28cqh);--h:max(100cqh,177.7cqw);
@@ -116,6 +121,7 @@
   --anchor-x:calc(var(--center) * 100% + (var(--mx) - var(--center)) * var(--w));
   --anchor-y:calc(54% + (var(--my) - .54) * var(--h));
  }
+ .model-1:not(.foyer) .spot{--w:max(100cqw,61.24cqh);--h:max(100cqh,163.3cqw)}
  .foyer .spot{--center:.77}
  .model-3 .spot{--center:.63}
  .room-jump{top:34%;right:5%}
@@ -200,8 +206,8 @@
 }
 
 @media(min-aspect-ratio:5/3) and (max-aspect-ratio:2/1) and (max-height:370px){
- .foyer{--bench-shift:max(0px,49.2cqw - 88cqh)}
- .foyer .room-image{object-position:center calc(4% - var(--bench-shift))}
+ .model-1{--bench-shift:max(0px,49.2cqw - 88cqh)}
+ .foyer-photo .room-image{object-position:center calc(4% - var(--bench-shift))}
  .foyer .spot{--anchor-y:calc(4% + (var(--y) - .04) * var(--h) - var(--bench-shift))}
 }
 
@@ -257,8 +263,14 @@
  background:linear-gradient(111deg,#ffdab213 32%,#fff5de94 48%,#f8eaca29 51%,#e0e8ef10 63%);
  background-size:320% 100%;box-shadow:inset -2px 0 1px #fff9;
 }
-.tour.loading .visit,.tour.loading .close{opacity:0;pointer-events:none}
-.tour.loading:after{
+.tour.loading .visit{visibility:hidden;pointer-events:none}
+.tour:is(.loading,.entering,.failed) .close{background:#19150f7d}
+.tour-error{
+ position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;
+ background:#14110dba;
+}
+.tour-error p{color:white}
+.tour:not(.failed):is(.loading,.waiting):after{
  content:"";position:absolute;top:50%;left:50%;width:32px;height:32px;
  margin:-16px;border:2px solid #fff4;border-top-color:white;border-radius:50%;
  opacity:0;animation:loading-flight .8s linear .38s infinite;pointer-events:none;
@@ -269,11 +281,10 @@
 .tour.entering .entry-glass{animation:hinge 1.13s .15s cubic-bezier(.45,.02,.22,.99) both}
 .tour.entering .entry-glass img{animation:reflect .84s .3s ease-in-out both}
 .tour.entering .entry-glass i{animation:glint .95s .22s ease-in-out both}
-.tour.entering .entry-wall{animation:shade-wall 1.82s ease-in-out both}
+.tour.entering .visit:not(.compact) .entry-wall{animation:shade-wall 1.82s ease-in-out both}
 .tour.entering .room-scene{animation:into-room 1.86s cubic-bezier(.36,.1,.2,1) both}
-.tour.entering :is(.visit-head,.visit-points,.visit-info,.close){opacity:0;pointer-events:none}
-.tour.entering :is(.spot,.room-jump,.visit-actions){pointer-events:none}
-.tour.inside :is(.visit-head,.visit-points,.visit-info,.close){animation:launch .38s ease-out both}
+.tour:is(.loading,.entering) .visit [inert]{display:none}
+.tour.inside :is(.visit-head,.visit-points,.visit-info){animation:launch .38s ease-out both}
 @keyframes launch{from{opacity:0}to{opacity:1}}
 @keyframes hinge{from{transform:rotateY(0)}to{transform:rotateY(var(--swing))}}
 @keyframes reflect{0%{opacity:1}100%{opacity:.16}}
@@ -294,6 +305,38 @@
  to{transform:translate3d(0,0,0) rotateY(0)}
 }
 @media(prefers-reduced-motion:reduce){
- .doorway,.tour.loading:after{display:none}
- .tour.loading .visit,.tour.loading .close{opacity:1}
+ .doorway{display:none}
+ .tour:not(.failed):is(.loading,.waiting):after{opacity:1}
+}
+
+/* On touch devices keep the moving facade clipped to one viewport.
+   Follow the door in the actual photo without a projected 3D surface. */
+.compact .doorway{perspective:none}
+.compact .entry-plane{transform-style:flat}
+.compact .entry-wall{clip-path:none}
+.entry-glide{
+ position:absolute;inset:0;overflow:hidden;background:#151713;
+ transform-origin:clamp(0%,50% - var(--travel-x),100%) clamp(0%,50% - var(--travel-y),100%);
+}
+.tour.entering .entry-glide{animation:approach-door 1.16s ease-in-out both}
+.tour.entering .compact .room-scene{animation:step-inside 1.16s var(--ease) both}
+.tour.entering .compact .doorway:after{
+ content:"";position:absolute;top:0;bottom:0;left:calc(50% - var(--travel-x));
+ width:65%;border-left:2px solid #fff1d598;
+ background:linear-gradient(108deg,#f8eaca35,transparent 17%,#fff5de42 34%,transparent 55%);
+ animation:pass-glass 1.06s ease-in-out both;
+}
+@keyframes approach-door{
+ 0%,12%{transform:translate(0,0) scale(1);opacity:1}
+ 42%{opacity:1}
+ 78%,100%{transform:translate(calc(var(--travel-x)*.48),calc(var(--travel-y)*.48)) scale(1.48);opacity:0}
+}
+@keyframes pass-glass{
+ 0%,23%{transform:translateX(0);opacity:0}
+ 44%{opacity:1}
+ 92%,100%{transform:translateX(-116vw);opacity:0}
+}
+@keyframes step-inside{
+ 0%,24%{transform:translateX(6%) scale(1.14)}
+ 100%{transform:translateX(0) scale(1)}
 }

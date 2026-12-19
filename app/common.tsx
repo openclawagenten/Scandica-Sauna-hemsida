@@ -41,10 +41,10 @@ return <>
  </header>
  </>
 }
-export function Modal({close,children,label,style=""}:{close:()=>void,children:ReactNode,label:string,style?:string}){
+export function Modal({close,children,label,style="",dismissOnBackdrop=true}:{close:()=>void,children:ReactNode,label:string,style?:string,dismissOnBackdrop?:boolean}){
  const ref=useRef<HTMLDialogElement>(null)
  useEffect(()=>{const el=ref.current!;el.showModal();document.body.classList.add('modal-open');return ()=>{el.close();document.body.classList.remove('modal-open')}},[])
- return <dialog aria-label={label} ref={ref} className={"modal "+style} onCancel={close} onClick={e=>{if(e.target===ref.current)close()}}><div className="modal-body"><button className="round close" aria-label="Stäng" onClick={close}><X size={21}/></button>{children}</div></dialog>
+ return <dialog aria-label={label} ref={ref} className={"modal "+style} onCancel={close} onClick={e=>{if(dismissOnBackdrop&&e.target===ref.current)close()}}><div className="modal-body"><button className="round close" aria-label="Stäng" onClick={close}><X size={21}/></button>{children}</div></dialog>
 }
 export function Switcher({metal,setMetal}:{metal:boolean,setMetal:(v:boolean)=>void}){
  return <div className="switcher" role="group" aria-label="Fasad">{[false,true].map(pl=><button key={String(pl)} aria-pressed={pl===metal} onClick={()=>setMetal(pl)}><span className={pl?"finish metal":"finish"} aria-hidden="true"/>{pl?'Falsad plåt':'Träpanel'}{metal===pl&&<Check size={17}/>}</button>)}</div>
