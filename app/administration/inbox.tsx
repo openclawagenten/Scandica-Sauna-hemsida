@@ -3,13 +3,14 @@ import {useEffect,useState} from "react"
 import {TestMail,NoticeStatus} from "./alerts"
 import {Mail,RefreshCw,Copy} from 'lucide-react'
 import type {Inquiry,withdrawals} from "@/db/schema"
-import {describe,localDate,receipt,saveReceipt,send,time,total} from '@/lib/shop'
+import {describe,localDate,priceLabels,receipt,saveReceipt,send,time,total} from '@/lib/shop'
 import {selectedOptions,extrasTotal} from "@/lib/options"
 import {money,phone} from '@/lib/saunas'
 type Notice=typeof withdrawals.$inferSelect
 function Row({item}:{item:Inquiry}){
  const [a,set]=useState(item),[editing,edit]=useState(!item.secret),[state,setState]=useState("")
  const [extra,add]=useState(item.extra??0),[shipping,ship]=useState(item.shipping??0)
+ const {sauna,extras,included,legacyWood}=priceLabels(a)
  const link=a.secret?window.location.origin+"/offert#"+a.secret:""
  const subject=encodeURIComponent("Scandica Sauna · "+(a.bought?"Beställningsbekräftelse ":"Offert ")+a.id)
  const message=encodeURIComponent("Hej "+a.name+"!\n\n"+(a.bought?"Tack för din beställning! Här är din bekräftelse.\n\n"+receipt(a):"Här är din personliga offert för "+describe(a)+". Totalpris inklusive moms och frakt är "+money(total(a))+".\n\n"+link+"\n\nÖppna länken och ange din e-postadress för att läsa villkoren och beställa. Offerten gäller till och med "+a.expires+".")+"\n\nMed vänlig hälsning\nScandica Sauna\n"+phone)
@@ -37,13 +38,13 @@ function Row({item}:{item:Inquiry}){
  <div><h3>Kontaktuppgifter</h3><p>{a.name}<br/>{a.address} {a.zip}</p>
  <a className="text-link" href={"tel:"+a.phone}>{a.phone}</a><br/><a className="text-link" href={"mailto:"+a.email}>{a.email}</a>
  {a.configuration?.items.length?<p className="pre"><b>Valda tillbehör · {money(extrasTotal(a.configuration))}</b><br/>{selectedOptions(a.configuration)}</p>:null}
- {a.fire&&<p>Vedkamin med skorstenspaket. Lägg till priset i beloppet för tillval och värmekälla.</p>}
- <p className="pre">{a.message}</p><p>Grundpris {money(a.price)}</p><NoticeStatus item={a}/></div>
+ <p className="pre">{a.message}</p><p>{sauna} {money(a.price)}</p>
+ {included&&<p>{included}</p>}<NoticeStatus item={a}/></div>
  <div>
  {editing&&!a.bought?<form method="post" className="shopform" onSubmit={save}>
  <h3>{a.secret?"Ersätt offert":"Skapa offert"}</h3>
- <p>Beloppet för tillval är förifyllt med kundens val. Ange totalen för tillval och eventuell vedkamin inklusive moms.</p>
- <div className="two-fields"><label>Tillval och värmekälla<input type="number" min={0} required defaultValue={extra} placeholder="0" onChange={e=>add(Number(e.target.value))}/></label>
+ <p>{legacyWood?"Äldre förfrågan. Kontrollera att beloppet för tillval och värmekälla inkluderar vedkamin med skorstenspaket.":"Kontrollera beloppet för tillval inklusive moms."}</p>
+ <div className="two-fields"><label>{extras}<input type="number" min={0} required defaultValue={extra} placeholder="0" onChange={e=>add(Number(e.target.value))}/></label>
  <label>Frakt och lyft<input type="number" min={0} required defaultValue={shipping} placeholder="0" onChange={e=>ship(Number(e.target.value))}/></label></div>
  <div className="two-fields"><label>Returfrakt vid ånger<input required min={0} name="returns" type="number" defaultValue={a.returns??""}/></label>
  <label>Giltig till och med<input required type="date" min={localDate()} name="expires" defaultValue={a.expires??""}/></label></div>

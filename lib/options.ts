@@ -17,6 +17,8 @@ export const options = [
 export type Counts = Record<string,number>
 export type Configuration = {
  brown:boolean
+ // Ingår i det sparade bastupriset. Äldre vedofferter hanterade kaminen som tillval.
+ woodSurcharge?:number
  items:{label:string, qty:number, price:number}[]
 }
 export function validCounts(counts:Counts){

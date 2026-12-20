@@ -1,5 +1,6 @@
 import {env} from "cloudflare:workers"
 import type {Inquiry} from "@/db/schema"
+import {priceLabels} from "@/lib/shop"
 import {modelName,heatName,finishName,colourName,money,mail} from "@/lib/saunas"
 
 export type MailItem=Pick<Inquiry,"id"|"model"|"metal"|"fire"|"price"|"configuration">
@@ -15,6 +16,7 @@ function notice(origin:string,item?:MailItem) {
     subject:"Scandica Sauna – Test av offertaviseringar",
     text:"Det här är ett test från säljarpanelen. Ingen kund har begärt en offert.\n\n"+panel
   }
+  const {sauna,included}=priceLabels(item)
   return {
     subject:"Scandica Sauna – Ny offertförfrågan · "+item.id,
     text:[
@@ -24,7 +26,8 @@ function notice(origin:string,item?:MailItem) {
       "Bastu · "+modelName(item.model),
       "Fasad · "+finishName(item.metal)+(item.configuration?" · "+colourName(item.configuration.brown):""),
       "Värmekälla · "+heatName(item.fire),
-      "Grundpris · "+money(item.price)+" inkl. moms",
+      sauna+" · "+money(item.price)+" inkl. moms",
+      ...(included?[included]:[]),
       "",
       "Öppna förfrågan i säljarpanelen för att se kontaktuppgifterna och skapa en offert.",
       panel+"#"+item.id

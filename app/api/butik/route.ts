@@ -6,7 +6,7 @@ import {and,desc,eq,gte,isNull,lt,or} from "drizzle-orm"
 import {getDb} from "@/db"
 import {requests,withdrawals} from "@/db/schema"
 import {configuration,extrasTotal,validCounts} from "@/lib/options"
-import {cost,models} from "@/lib/saunas"
+import {cost,models,woodSupplement} from "@/lib/saunas"
 import {isOwner,login,logout} from "@/lib/access"
 import {localDate,total} from "@/lib/shop"
 
@@ -67,7 +67,8 @@ export async function POST(req:Request){
   if(recent.length>=10)return error("För många förfrågningar på kort tid. Försök igen senare.",429)
   const id=reference("SS")
   const config=configuration(input.brown,input.counts)
-  const item={id,model,metal,fire,configuration:config,extra:extrasTotal(config),price:cost(models[model-1],metal)}
+  if(fire)config.woodSurcharge=woodSupplement
+  const item={id,model,metal,fire,configuration:config,extra:extrasTotal(config),price:cost(models[model-1],metal,fire)}
   const [saved]=await db.insert(requests).values({...item,requestKey:input.key,created,name,email,phone,message,zip,
     mailStatus:"sending",mailAttempt:created}).onConflictDoNothing({target:requests.requestKey}).returning({id:requests.id})
   if(!saved){

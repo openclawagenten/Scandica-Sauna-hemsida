@@ -1,8 +1,8 @@
 "use client"
 import {useEffect,useRef,useState, type ReactNode} from 'react'
-import {Phone,Menu,X,ChevronDown,ChevronLeft,ChevronRight,Check,Plus,Mail} from "lucide-react"
+import {Phone,Menu,X,ChevronDown,ChevronLeft,ChevronRight,Check,Plus,Mail,Flame,Zap} from "lucide-react"
 import {useNight} from "./lighting"
-import {cover,models,modelName,call,phone,mail,productUrl,picture,colourName} from '@/lib/saunas'
+import {cover,models,modelName,call,phone,mail,productUrl,picture,colourName,money,woodSupplement} from '@/lib/saunas'
 
 export function Brand(){
 return <a className="brand" href="/" aria-label="Scandica Sauna, startsida"><svg width="48" height="48" viewBox="0 0 52 50" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" aria-hidden="true"><path d="M12 35C25 21 5 20 17 7M24 35C39 19 14 17 29 2M36 35C49 21 29 20 41 7M4 42H48M10 48H42"/></svg><span>SCANDICA<small>SAUNA</small></span></a>
@@ -45,6 +45,18 @@ export function Modal({close,children,label,style="",dismissOnBackdrop=true}:{cl
  const ref=useRef<HTMLDialogElement>(null)
  useEffect(()=>{const el=ref.current!;el.showModal();document.body.classList.add('modal-open');return ()=>{el.close();document.body.classList.remove('modal-open')}},[])
  return <dialog aria-label={label} ref={ref} className={"modal "+style} onCancel={close} onClick={e=>{if(dismissOnBackdrop&&e.target===ref.current)close()}}><div className="modal-body"><button className="round close" aria-label="Stäng" onClick={close}><X size={21}/></button>{children}</div></dialog>
+}
+export function Heating({fire,onChange}:{fire:boolean,onChange:(fire:boolean)=>void}){
+ return <>
+  <div className="opt-title">Värmekälla</div>
+  <div className="heating" role="group" aria-label="Värmekälla">
+   <button type="button" aria-pressed={!fire} onClick={()=>onChange(false)}><Zap/><span>Elaggregat<small>Ingår</small></span></button>
+   <button type="button" aria-pressed={fire} onClick={()=>onChange(true)}><Flame/><span>Vedeldad<small>+{money(woodSupplement)}</small></span></button>
+  </div>
+ </>
+}
+export function SelectionPrice({price}:{price:number}){
+ return <span className="selection-price"><strong>{money(price)}</strong> <small>inkl. moms</small></span>
 }
 export function Switcher({metal,setMetal}:{metal:boolean,setMetal:(v:boolean)=>void}){
  return <div className="switcher" role="group" aria-label="Fasad">{[false,true].map(pl=><button key={String(pl)} aria-pressed={pl===metal} onClick={()=>setMetal(pl)}><span className={pl?"finish metal":"finish"} aria-hidden="true"/>{pl?'Falsad plåt':'Träpanel'}{metal===pl&&<Check size={17}/>}</button>)}</div>

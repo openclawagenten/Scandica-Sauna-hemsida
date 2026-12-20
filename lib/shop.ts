@@ -12,6 +12,16 @@ export async function send(data:Record<string,unknown>){
 export function localDate(n=Date.now()){return new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Stockholm",year:"numeric",month:"2-digit",day:"2-digit"}).format(n)}
 export function time(n:number){return new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Stockholm",dateStyle:"short",timeStyle:"medium"}).format(n)}
 export const total=(a:Inquiry)=>a.price+(a.extra??0)+(a.shipping??0)
+export function priceLabels(a:Pick<Inquiry,"fire"|"configuration">){
+ const wood=a.configuration?.woodSurcharge
+ const legacyWood=a.fire&&wood===undefined
+ return {
+  legacyWood,
+  sauna:wood?"Bastu med vedkamin":"Grundpris",
+  extras:legacyWood?"Tillval och värmekälla":"Tillval",
+  included:wood?"Tillägget på "+money(wood)+" för vedkamin med skorstenspaket ingår i bastupriset.":""
+ }
+}
 export const describe=(a:Inquiry)=>modelName(a.model)+" · "+finishName(a.metal)+(a.configuration?" · "+colourName(a.configuration.brown):"")+" · "+heatName(a.fire)
 export const contactLine="Scandica Sauna · "+phone+" · "+mail
 export const purchaseInfo=[
@@ -24,7 +34,10 @@ export const purchaseInfo=[
  ["Ångerblankett","Till Scandica Sauna, "+mail+".\nJag/vi meddelar härmed att jag/vi frånträder avtalet om köp av följande vara: __________\nBeställd den: __________  Mottagen den: __________\nNamn: __________  Adress: __________\nDatum: __________  Underskrift (endast på papper): __________"]
 ]
 export function receipt(a:Inquiry){
- return ["SCANDICA SAUNA",a.bought?"Beställningsbekräftelse "+time(a.bought):"Offert giltig till "+a.expires,"Referens "+a.id,a.name,a.email,a.phone,a.address?a.address+" · "+a.zip:"Leverans till "+a.zip,"1 st "+describe(a),money(a.price),...(a.configuration?.items.length?["Valda tillbehör\n"+selectedOptions(a.configuration)]:[]),"Tillval och värmekälla "+money(a.extra??0),"Frakt och lossning enligt offert "+money(a.shipping??0),"Totalt inklusive moms "+money(total(a)),"Returfrakt vid ångrat köp "+money(a.returns??0),a.terms,...purchaseInfo.map(p=>p.join("\n"))].join("\n\n")
+ const {sauna,extras,included}=priceLabels(a)
+ return ["SCANDICA SAUNA",a.bought?"Beställningsbekräftelse "+time(a.bought):"Offert giltig till "+a.expires,"Referens "+a.id,a.name,a.email,a.phone,a.address?a.address+" · "+a.zip:"Leverans till "+a.zip,"1 st "+describe(a),
+  sauna+" "+money(a.price),...(included?[included]:[]),...(a.configuration?.items.length?["Valda tillbehör\n"+selectedOptions(a.configuration)]:[]),
+  extras+" "+money(a.extra??0),"Frakt och lossning enligt offert "+money(a.shipping??0),"Totalt inklusive moms "+money(total(a)),"Returfrakt vid ångrat köp "+money(a.returns??0),a.terms,...purchaseInfo.map(p=>p.join("\n"))].join("\n\n")
 }
 export function saveReceipt(title:string,txt:string){
  const url=URL.createObjectURL(new Blob(["\uFEFF"+txt],{type:"text/plain;charset=utf-8"}))

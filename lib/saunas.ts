@@ -10,16 +10,15 @@ export function productUrl(id:number,metal=false,fire=false,brown=false){
  return "/bastu/scandica-sauna-"+id+(params?"?"+params:"")
 }
 export const models=[
- {id:1,base:110000, metal:114000, width:"3,20", depth:"2,30",area:"7,36", heading:"Med förrum", short:"Separat förrum och panoramafönster", text:"Kliv in i ett eget förrum och lämna skor och handduk där innan du öppnar dörren till värmen. Från lavarna har du fri sikt genom det två meter breda fönstret.",door:"Via separat förrum",extra:"Välj förrum på höger eller vänster sida. Ange gärna vilken sida som passar i din förfrågan.",woodCover:"ett-tra",metalCover:"ett-plat"},
- {id:2,base:79000,metal:83000,width:"2,30", depth:"2,00",area:"4,60",heading:"Panorama",short:"Helglasad front och entré på sidan",text:"Här sitter dörren på sidan så att hela fronten kan öppna sig mot utsikten. Vänd det två meter breda fönstret mot sjön, skogen eller din favoritplats i trädgården.",door:"På sidan",extra:"Lämna plats vid sidan av bastun så att entrén går att använda även intill en häck eller husvägg.",woodCover:"tva-tra",metalCover:"tva-plat"},
- {id:3,base:67000,metal:71000,width:"2,00",depth:"2,00",area:"4,00",heading:"Kompakt",short:"Fyra sittplatser på fyra kvadratmeter",text:"Vår minsta bastu har plats för upp till fyra personer. Med glasdörr och fönster på framsidan blir det lätt att hitta en plats även i en mindre trädgård.",door:"På framsidan",extra:"Den kvadratiska formen gör modellen enkel att placera i ett hörn. Planera för fri yta framför glasdörren.",woodCover:"tre-tra",metalCover:"tre-plat"}
+ {id:1,base:119000, width:"3,20", depth:"2,30",area:"7,36", heading:"Med förrum", short:"Separat förrum och panoramafönster", text:"Kliv in i ett eget förrum och lämna skor och handduk där innan du öppnar dörren till värmen. Från lavarna har du fri sikt genom det två meter breda fönstret.",door:"Via separat förrum",extra:"Välj förrum på höger eller vänster sida. Ange gärna vilken sida som passar i din förfrågan.",woodCover:"ett-tra",metalCover:"ett-plat"},
+ {id:2,base:89000,width:"2,30", depth:"2,00",area:"4,60",heading:"Panorama",short:"Helglasad front och entré på sidan",text:"Här sitter dörren på sidan så att hela fronten kan öppna sig mot utsikten. Vänd det två meter breda fönstret mot sjön, skogen eller din favoritplats i trädgården.",door:"På sidan",extra:"Lämna plats vid sidan av bastun så att entrén går att använda även intill en häck eller husvägg.",woodCover:"tva-tra",metalCover:"tva-plat"},
+ {id:3,base:79000,width:"2,00",depth:"2,00",area:"4,00",heading:"Kompakt",short:"Fyra sittplatser på fyra kvadratmeter",text:"Vår minsta bastu har plats för upp till fyra personer. Med glasdörr och fönster på framsidan blir det lätt att hitta en plats även i en mindre trädgård.",door:"På framsidan",extra:"Den kvadratiska formen gör modellen enkel att placera i ett hörn. Planera för fri yta framför glasdörren.",woodCover:"tre-tra",metalCover:"tre-plat"}
 ]
 export type Model=typeof models[number]
-// Vinterpriset gäller hela bastun med vald fasad. Tillval och frakt läggs på efteråt.
-export const winterDiscount=8
-export function regularCost(model:Model,metal:boolean){return metal?model.metal:model.base}
-export function cost(model:Model,metal:boolean){
- return Math.round(regularCost(model,metal)*(100-winterDiscount)/100)
+export const metalSupplement=4000
+export const woodSupplement=12500
+export function cost(model:Model,metal:boolean,fire=false){
+ return model.base+(metal?metalSupplement:0)+(fire?woodSupplement:0)
 }
 export function size(model:Model){return model.width+" × "+model.depth+" m"}
 export function facade(metal:boolean,brown=false){
@@ -27,7 +26,7 @@ export function facade(metal:boolean,brown=false){
  return metal?"Svart falsad plåt på sidor och baksida. Fronten har "+finish+" panel i skandinavisk gran.":"19 mm "+finish+" panel i skandinavisk gran runt hela bastun."
 }
 export function stove(model:Model,fire:boolean){
- return fire?"Vedkamin med skorstenspaket finns som tillval. Priset anges i offerten.":"Harvia Cilindro 9 kW med Wi-Fi ingår."
+ return fire?"Vedkamin och skorstenspaket ingår i det visade priset.":"Harvia Cilindro 9 kW med Wi-Fi ingår."
 }
 export function cover(m:Model,metal:boolean,fire=false,brown=false,night=true){
  return (metal?m.metalCover:m.woodCover)+(brown?"-brun":"")+(fire?"-ved":"")+(night?"-kvall":"-dag")
@@ -76,7 +75,7 @@ export function specs(m:Model,metal:boolean,fire:boolean,brown=false){
 export const questions=[
  ["Vad ingår i priset?","Grundpriset gäller en isolerad bastu med träfasad, härdat glas, lavar i två nivåer, termometer, hygrometer, timglas och elaggregat med Wi-Fi. Frakt, lyft, markarbete, installation och tillval ingår inte. Räkna även med bastusten. Vi specificerar vad som ingår i din offert."],
  ["Hur skiljer sig fasaderna åt?","Med träpanel får du liggande granpanel runt hela bastun. Väljer du falsad plåt kläs sidorna och baksidan med plåt med stående falsar. Fronten behåller sin träpanel. Du kan välja svart eller brunt trä till båda utförandena."],
- ["Kan jag välja ved i stället för el?","Ja. Alla tre modeller kan fås med vedkamin och skorstenspaket som tillval. Välj Vedeldad på modellsidan så ser du kaminen och får priset i din offert."],
+ ["Kan jag välja ved i stället för el?","Ja. På alla tre modeller kan du byta elaggregatet mot en vedkamin med skorstenspaket för "+money(woodSupplement)+" extra. Välj Vedeldad på modellsidan så uppdateras priset direkt."],
  ["Hur förbereder jag platsen?","Mät både platsen där bastun ska stå och vägen dit. Bastun behöver ett plant, stabilt underlag. Vi går igenom stödpunkter, lossning och eventuellt kranlyft med dig innan du beställer. Kontrollera med din kommun vad som gäller för placeringen och en eventuell eldstad."],
  ["Vad kostar frakt och när får jag min bastu?","Det beror på modell, leveransort och hur nära platsen vi kan komma med transporten. Ange ditt postnummer och beskriv gärna infarten. Du får leveranstid, frakt och uppgifter om lossning i offerten innan du beställer."],
  ["Vilket trä är bastun byggd av?","Stommen är av skandinavisk gran med reglar på 95 × 45 mm. Invändigt kläs bastun med 19 mm granpanel och golvet har 28 mm tjocka brädor."],

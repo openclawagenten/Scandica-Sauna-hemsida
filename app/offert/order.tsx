@@ -1,10 +1,10 @@
 "use client"
 import {useEffect,useState} from "react"
 import {Check,Download} from "lucide-react"
-import {describe,localDate,receipt,saveReceipt,send,time,total} from "@/lib/shop"
+import {describe,localDate,priceLabels,receipt,saveReceipt,send,time,total} from "@/lib/shop"
 import type {Inquiry} from "@/db/schema"
 import {selectedOptions} from "@/lib/options"
-import {cover,call,cost,mail,models,money,picture,regularCost,size} from "@/lib/saunas"
+import {cover,call,mail,models,money,picture,size} from "@/lib/saunas"
 import {Terms} from "@/app/terms"
 import {useNight} from "@/app/lighting"
 import {Info,PhoneLink} from "@/app/common"
@@ -29,6 +29,7 @@ export default function Order(){
  <label>E-post<input required type="email" autoComplete="email" value={email} onChange={e=>contact(e.target.value)}/></label>
  {problem}<button className="pill dark" disabled={status==="wait"}>Öppna offert</button></form>:<p>Öppna hela länken du fått från oss. Om du saknar en länk, ring <PhoneLink className="inline-phone"/>.</p>}</>
  const a=offer,m=models[a.model-1],expired=!a.bought&&a.expires!<localDate()
+ const {sauna,extras,included}=priceLabels(a)
  return <div className="checkout stack">
  <p className="kicker">Referens {a.id}</p>
  <h1>{a.bought?"Tack för din beställning!":"Din offert"}</h1>
@@ -38,10 +39,9 @@ export default function Order(){
  <div><h3>Leverans och betalning</h3><p className="pre">{a.terms}</p></div>
  <div><h3>Dina uppgifter</h3><p>{a.name} · {a.email} · {a.phone}<br/>{a.address} {a.zip}, Sverige</p></div>
  <div className="invoice">
- {!a.bought&&!expired&&a.price===cost(m,a.metal)?<p className="invoice-winter">Bastu med vinterrabatt
-  <span><small>Tidigare lägsta pris <s>{money(regularCost(m,a.metal))}</s></small> <strong>{money(a.price)}</strong></span>
- </p>:<p>Grundpris <span>{money(a.price)}</span></p>}
- <p>Tillval och värmekälla <span>{money(a.extra??0)}</span></p><p>Frakt och lossning enligt offert <span>{money(a.shipping??0)}</span></p><p><strong>Totalt inklusive moms</strong><strong>{money(total(a))}</strong></p></div>
+ <p>{sauna} <span>{money(a.price)}</span></p>
+ {included&&<small>{included}</small>}
+ <p>{extras} <span>{money(a.extra??0)}</span></p><p>Frakt och lossning enligt offert <span>{money(a.shipping??0)}</span></p><p><strong>Totalt inklusive moms</strong><strong>{money(total(a))}</strong></p></div>
  <p>Vid ångrat köp är kostnaden för returtransport {money(a.returns??0)}. Se fullständiga villkor nedan.</p>
  <Info title="Köpvillkor och ångerblankett"><Terms/></Info>
  <button className="pill outline" onClick={()=>saveReceipt(a.id,receipt(a))}><Download size={18}/>{a.bought?"Spara beställningsbekräftelse":"Spara offert och villkor"}</button>

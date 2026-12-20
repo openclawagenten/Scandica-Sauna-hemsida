@@ -6,7 +6,9 @@ import {drizzle} from "drizzle-orm/sqlite-proxy"
 mkdirSync("work",{recursive:true})
 await build({entryPoints:["lib/saunas.ts"],bundle:true,format:"esm",outfile:"work/catalogue.mjs"})
 const page=await import("../work/catalogue.mjs")
-const {models,gallery,cover,productUrl,specs,cost,regularCost,winterDiscount,money}=page
+const {models,gallery,cover,productUrl,specs,cost,woodSupplement,money}=page
+await build({entryPoints:["lib/shop.ts"],bundle:true,format:"esm",outfile:"work/shop.mjs"})
+const {receipt,total,priceLabels}=await import("../work/shop.mjs")
 const memory=new DatabaseSync(":memory:")
 for(const sql of readdirSync("drizzle").filter(f=>f.endsWith(".sql")).sort())memory.exec(readFileSync("drizzle/"+sql,"utf8"))
 const outbox=[],pending=[]
@@ -103,12 +105,12 @@ await call({...lead,model:4},400)
 await call({...lead,zip:"123"},400)
 await call({action:"mailTest"},403)
 assert.equal(outbox.length,0)
-assert.equal(winterDiscount,8)
-for(const [model,base,steel] of [[1,110000,114000],[2,79000,83000],[3,67000,71000]])for(const metal of [false,true])for(const fire of [true,false]){
- const regular=metal?steel:base, expected=regular*92/100
- assert.equal(regularCost(models[model-1],metal),regular)
- assert.equal(cost(models[model-1],metal),expected)
- const test={...lead,model,metal,fire,key:crypto.randomUUID(),price:1,email:"test"+model+"@example.com"}
+assert.equal(woodSupplement,12500)
+for(const [model,base,steel] of [[1,119000,123000],[2,89000,93000],[3,79000,83000]])for(const metal of [false,true])for(const fire of [true,false]){
+ const expected=(metal?steel:base)+(fire?12500:0)
+ assert.equal(cost(models[model-1],metal),metal?steel:base)
+ assert.equal(cost(models[model-1],metal,fire),expected)
+ const test={...lead,model,metal,fire,key:crypto.randomUUID(),price:1,woodSurcharge:1,configuration:{woodSurcharge:1},email:"test"+model+"@example.com"}
  const one=await call(test,201)
  assert.equal((await call(test)).id,one.id)
  cookie=seller
@@ -116,6 +118,7 @@ for(const [model,base,steel] of [[1,110000,114000],[2,79000,83000],[3,67000,7100
  assert.equal(row.price,expected)
  assert.equal(fire,row.fire);assert.equal(metal,row.metal)
  assert.equal(row.extra,0);assert.deepEqual(row.configuration.items,[])
+ assert.equal(row.configuration.woodSurcharge,fire?12500:undefined)
  assert.equal(row.mailStatus,"accepted")
  const messages=outbox.filter(m=>m.subject.includes(one.id))
  assert.equal(messages.length,1)
@@ -124,6 +127,7 @@ for(const [model,base,steel] of [[1,110000,114000],[2,79000,83000],[3,67000,7100
  assert.equal(msg.to,recipient)
  assert.ok(msg.text.includes("SCANDICA SAUNA "+model))
  assert.ok(msg.text.includes(money(expected)+" inkl. moms"))
+ assert.equal(msg.text.includes(money(12500)+" för vedkamin med skorstenspaket"),fire)
  assert.ok(msg.text.includes("https://example.test/administration#"+one.id))
  for(const v of [test.email,name,lead.phone,lead.zip,test.key,adminKey])assert.ok(!JSON.stringify(msg).includes(v))
  cookie=""
@@ -151,9 +155,9 @@ const view={action:"view",secret:newer.secret,email}
 await call({...view,email:"example@example.com"},404)
 const access=(await call(view)).offer
 assert.deepEqual(Object.keys(access).sort(),["id","model","metal","fire","configuration","price","name","phone","email","zip","address","terms","extra","shipping","returns","expires","bought"].sort())
-assert.equal(access.price,101200)
-assert.equal(access.price+access.shipping+access.extra,103200)
-const buy={...view,action:"accept",amount:103200,confirmed:true,address:"Testvägen 1, Teststad"}
+assert.equal(access.price,119000)
+assert.equal(total(access),121000)
+const buy={...view,action:"accept",amount:121000,confirmed:true,address:"Testvägen 1, Teststad"}
 await call({...buy,confirmed:false},400)
 await call({...buy,amount:112000},409)
 const order=(await call(buy)).offer
@@ -186,6 +190,20 @@ assert.ok(previousOrder.bought)
 assert.equal(previousOrder.price,110000)
 console.log("Pass: a pre-campaign quote and order keep the original price.")
 
+// Äldre vedofferter hade ett manuellt kaminpris i tillvalen, även under kampanjen.
+const legacy=await call({...lead,key:crypto.randomUUID(),fire:true},201)
+memory.prepare("UPDATE forfragningar SET grundpris_sek=?, utforande=? WHERE referens=?").run(101200,JSON.stringify({brown:false,items:[]}),legacy.id)
+cookie=seller
+const legacyQuote=(await call({...quote,id:legacy.id,extra:14600})).offer
+assert.equal(priceLabels(legacyQuote).extras,"Tillval och värmekälla")
+assert.equal(priceLabels(legacyQuote).included,"")
+cookie=""
+const legacyOrder=(await call({...buy,secret:legacyQuote.secret,amount:117400})).offer
+assert.ok(legacyOrder.bought)
+assert.ok(receipt(legacyOrder).includes("Tillval och värmekälla "+money(14600)))
+assert.ok(!receipt(legacyOrder).includes(money(12500)))
+console.log("Pass: legacy wood orders preserve their original price and manually quoted extras.")
+
 for(const counts of [{outdoor:-1},{outlet:1.5},{outlet:-1},{outlet:100},{led:2},{oval:0.1},{stones:3},{custom:1}]){
  await call({...lead,key:crypto.randomUUID(),counts},400)
 }
@@ -216,19 +234,26 @@ const req=await call(configLead,201)
 cookie=seller
 const configured=(await call({action:"inbox"})).orders.find(o=>o.id===req.id)
 assert.equal(configured.extra,extras)
-assert.equal(configured.price,65320)
+assert.equal(configured.price,95500)
 assert.equal(configured.configuration.brown,true)
 assert.equal(configured.configuration.items.length,10)
 assert.equal(configured.configuration.items.find(o=>o.label==="Utomhusbelysning").qty,2)
-const quoted=(await call({...quote,id:req.id,extra:extras+4000})).offer
+const quoted=(await call({...quote,id:req.id,extra:extras})).offer
 cookie=""
 const open={action:"view",secret:quoted.secret,email}
 const viewed=(await call(open)).offer
 assert.deepEqual(viewed.configuration,configured.configuration)
 assert.equal(viewed.message,undefined)
-const purchased=(await call({...open,action:"accept",amount:65320+extras+4000+1600,confirmed:true,address:"Exempelvägen 4, Uppsala"})).offer
+const woodOrder={...open,action:"accept",amount:95500+extras+1600,confirmed:true,address:"Exempelvägen 4, Uppsala"}
+assert.equal(total(viewed),woodOrder.amount)
+await call({...woodOrder,amount:woodOrder.amount+12500},409)
+await call({...woodOrder,amount:woodOrder.amount-12500},409)
+const purchased=(await call(woodOrder)).offer
 assert(purchased.bought)
 assert.deepEqual(purchased.configuration,configured.configuration)
+assert.ok(receipt(purchased).includes("Bastu med vedkamin "+money(95500)))
+assert.ok(receipt(purchased).includes(money(12500)+" för vedkamin med skorstenspaket"))
+assert.ok(receipt(purchased).includes("Totalt inklusive moms "+money(woodOrder.amount)))
 console.log("Pass: server-calculated options, validation, colour, counted accessories, wood supplement and checkout.")
 
 const covers=new Set()

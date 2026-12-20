@@ -65,18 +65,18 @@ try {
     assert.equal(page.status, 200, route)
     const html = await page.text()
     assert.ok(html.includes('data-path="' + route + '"'), route)
-    const prices = ["101 200 kr", "72 680 kr", "61 640 kr"]
+    const prices = ["119 000 kr", "89 000 kr", "79 000 kr"]
     const text = html.replace(/\s+/g, " ")
     for (const [i, price] of prices.entries()) {
       if (route === "/" || route === "/bastu/scandica-sauna-" + (i + 1)) {
-        assert.ok(text.includes(price), route + " saknar vinterpriset " + price)
+        assert.ok(text.includes(price), route + " saknar grundpriset " + price)
       }
     }
   }
   await post({action: "inbox"}, 403)
   const email = "testkund@example.test"
   const {id} = await post({
-    action: "request", key: randomUUID(), model: 1, metal: false, fire: false,
+    action: "request", key: randomUUID(), model: 1, metal: false, fire: true,
     counts: {outlet: 1}, name: "Test Kund", email, phone: "0700000000",
     zip: "123 45", message: "Fiktiv förfrågan i lokal testmiljö",
   }, 201)
@@ -91,7 +91,8 @@ try {
   }
   assert.equal(orders.length, 1)
   assert.equal(orders[0].id, id)
-  assert.equal(orders[0].price, 101200)
+  assert.equal(orders[0].price, 131500)
+  assert.equal(orders[0].configuration.woodSurcharge, 12500)
   assert.equal(orders[0].extra, 1700)
   assert.equal(orders[0].mailStatus, "local")
   const {offer} = await post({
@@ -103,7 +104,7 @@ try {
   const customer = await post({action: "view", email, secret: offer.secret})
   assert.equal(customer.offer.id, id)
   assert.equal(customer.offer.shipping, 1600)
-  assert.equal(customer.offer.price + customer.offer.extra + customer.offer.shipping, 104500)
+  assert.equal(customer.offer.price + customer.offer.extra + customer.offer.shipping, 134800)
   assert.equal(outbound, 0)
   console.log("OK – lokala sidor, D1, inloggning, offertförfrågan och kundoffert. Inga externa anrop.")
 } finally {

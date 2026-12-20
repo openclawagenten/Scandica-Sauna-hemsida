@@ -2,7 +2,7 @@
 import {useCallback,useEffect,useRef,useState,type CSSProperties} from "react"
 import {Plus,ArrowRight,Flame,Zap} from "lucide-react"
 import {doubleOutlet} from "@/lib/options"
-import {models,picture,cover,productUrl,money} from "@/lib/saunas"
+import {models,picture,cover,productUrl,money,woodSupplement} from "@/lib/saunas"
 import {Controls,Modal,useSwipe} from "./common"
 import {useNight} from "./lighting"
 import {Doorway} from "./doorway"
@@ -20,7 +20,7 @@ function points(id:number,fire:boolean,hall:boolean):Point[]{
    text:id===3?"Fönstret och dörren sitter sida vid sida. Båda är av 8 mm härdat glas.":"Från båda lavarna ser du ut genom 200 × 195 cm panoramaglas. Det härdade glaset är 8 mm tjockt.",
    wide:[id===3?60:50,39],portrait:[id===3?63:50,44]},
   {name:fire?"Vedkamin":"Harvia Cilindro",
-   text:fire?"Se elden genom glasluckan. Vedkamin med skorstenspaket finns som tillval till alla tre modeller.":"Elaggregatet på 9 kW med Wi-Fi ingår. Stenarna lagrar värme och ger ånga när du öser på vatten.",
+   text:fire?"Se elden genom glasluckan. Vedkamin med skorstenspaket kostar "+money(woodSupplement)+" extra på alla tre modeller.":"Elaggregatet på 9 kW med Wi-Fi ingår. Stenarna lagrar värme och ger ånga när du öser på vatten.",
    wide:[[16,84,75][id-1],58],portrait:[id===1?15:id===2?85:fire?81:85,55]},
   {name:"Lavar i två nivåer",text:"Sittytorna är av al. På den övre laven är det varmare, på den nedre något svalare.",
    wide:[56,90],portrait:[57,67]}

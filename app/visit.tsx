@@ -3,7 +3,7 @@ import {useState} from "react"
 import {ArrowUpRight,MapPin,MapPinned} from "lucide-react"
 import {Modal,PhoneLink} from "./common"
 
-const street="Skattagårdsvägen 8"
+export const street="Skattagårdsvägen 8"
 const town="311 60 Ullared"
 const directions="https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(street+", "+town+", Sverige")
 
@@ -31,6 +31,9 @@ function Invitation(){
 export function Visit(){
  return <section id="visning" aria-labelledby="visit-heading" className="limit section visit-ullared"><Invitation/><Map/></section>
 }
+export function VisitDialog({close}:{close:()=>void}){
+ return <Modal close={close} label="Besök oss i Ullared" style="visit-dialog"><Map/><Invitation/></Modal>
+}
 export function VisitActions(){
  const [open,show]=useState(false)
  return <><div className="visit-actions">
@@ -39,6 +42,6 @@ export function VisitActions(){
   </button>
   <PhoneLink className="ask-us" prefix={<b>Ring oss på </b>}/>
  </div>
- {open&&<Modal close={()=>show(false)} label="Besök oss i Ullared" style="visit-dialog"><Map/><Invitation/></Modal>}
+ {open&&<VisitDialog close={()=>show(false)}/>}
  </>
 }

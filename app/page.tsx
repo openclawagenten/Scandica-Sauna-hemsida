@@ -1,7 +1,7 @@
 "use client"
 import {useState} from "react"
 import {Play,Plus,Columns2,Maximize2,ChevronDown,MapPin} from "lucide-react"
-import {models,modelName,cover,picture,money,size,questions,productUrl,winterDiscount} from "@/lib/saunas"
+import {models,modelName,cover,picture,money,size,questions,productUrl,cost,woodSupplement} from "@/lib/saunas"
 import {Header,Footer,Switcher,Colours,Controls,Modal,Info,useSwipe} from "./common"
 
 import {LightSwitch,LightPair,useNight} from "./lighting"
@@ -9,7 +9,7 @@ import {Tour} from "./tour"
 import {Climate} from "./climate"
 import {Reviews} from "./reviews"
 import {Visit} from "./visit"
-import {WinterOffer,WinterPrice,saving} from "./winter"
+import {VisitPopup} from "./visit-popup"
 import {HomeRequest} from "./inquiry"
 
 const slides=["Bastu med förrum vid en insjö","Bastu med panoramafönster och sidoentré vid vattnet","Kompakt bastu med falsad plåt i en trädgård"]
@@ -47,31 +47,30 @@ function Hero({tour,active,select}:{tour:(id:number)=>void,active:number,select:
 function Collection({metal,setMetal,brown,setBrown}:{metal:boolean,setMetal:(value:boolean)=>void,brown:boolean,setBrown:(value:boolean)=>void}){
  const [compare,show]=useState(false),night=useNight()
  return <section className="collection section limit" id="modeller">
- <div className="section-head"><div className="collection-intro"><div><p className="kicker">Vintererbjudande · {winterDiscount} % rabatt</p><h2>Våra bastur</h2></div><LightSwitch/></div>
+ <div className="section-head"><div className="collection-intro"><div><p className="kicker">Tre modeller</p><h2>Våra bastur</h2></div><LightSwitch/></div>
  <div><Switcher metal={metal} setMetal={setMetal}/><Colours metal={metal} brown={brown} onChange={setBrown}/></div></div>
  <div className="products" aria-live="polite">{models.map(m=><a key={m.id} href={productUrl(m.id,metal,false,brown)} className={"model-card card"+m.id}>
  <div className={"model-photo"+(metal&&m.id===1?" panorama":"")}>
   <LightPair dusk={metal&&!brown?heroPhoto(m.id-1,true):picture(cover(m,metal,false,brown,true))}
    day={picture(cover(m,metal,false,brown,false))}
    alt={m.heading+(night?" i kvällsljus, ":" i dagsljus, ")+(brown?"brunt":"svart")+(metal?" trä på fronten och falsad plåt":" trä runt om")}/>
-  <span className="saved-badge">Spara {money(saving({m,metal}))}</span>
  </div>
  <div className="card-title"><h3>{modelName(m.id)}</h3><span>{m.area} m²</span></div>
  <p>{m.short}</p>
- <div className="model-bottom"><WinterPrice m={m} metal={metal}/><span className="model-link">Visa modell</span></div>
+ <div className="model-bottom"><span>Från <strong>{money(cost(m,metal))}</strong></span><span className="model-link">Visa modell</span></div>
  </a>)}</div>
  <div className="under-cards">
-  <p>Priserna inkluderar moms och elaggregat. Överstruket pris är det lägsta priset under de 30 dagarna före kampanjen. Frakt och tillval tillkommer.</p>
+  <p>Moms och elaggregat ingår. Vedkamin med skorstenspaket kostar {money(woodSupplement)} extra. Frakt tillkommer.</p>
   <div className="model-actions"><button className="under-link" onClick={()=>show(true)}><Columns2 size={18}/>Jämför modellerna</button>
    <a className="under-link" href="#visning"><MapPin size={18}/>Se bastun i Ullared</a></div>
  </div>
  {compare&&<Modal close={()=>show(false)} label="Jämför modellerna" style="comparison"><p className="kicker">Scandica Sauna</p><h2>Jämför modellerna</h2>
  <div className="compare-grid">{models.map(m=><div key={m.id}><a href={productUrl(m.id,metal,false,brown)}><img alt={m.heading} src={picture(cover(m,metal,false,brown,night))} style={{objectPosition:metal&&m.id===1?"94%":"center"}}/><h3>Sauna {m.id}</h3></a></div>)}</div>
- {[["Bredd × djup",...models.map(size)],["Höjd","2,50 m","2,50 m","2,50 m"],["Entré","Förrum","Sida","Front"],["Glas","Panorama","Panorama","Delad front"],["El, 9 kW","Ingår","Ingår","Ingår"],["Ved","Tillval","Tillval","Tillval"]].map(([label,...row])=><div key={label} className="compare-row"><b>{label}</b><div className="compare-grid">{row.map((v,i)=><span key={i}>{v}</span>)}</div></div>)}
+ {[["Bredd × djup",...models.map(size)],["Höjd","2,50 m","2,50 m","2,50 m"],["Entré","Förrum","Sida","Front"],["Glas","Panorama","Panorama","Delad front"],["El, 9 kW","Ingår","Ingår","Ingår"],["Vedkamin med skorstenspaket",...models.map(()=>"+"+money(woodSupplement))]].map(([label,...row])=><div key={label} className="compare-row"><b>{label}</b><div className="compare-grid">{row.map((v,i)=><span key={i}>{v}</span>)}</div></div>)}
  {[false,true].map(pl=> <div className="compare-row" key={String(pl)}><b>{pl?"Falsad plåt":"Träpanel"}, från</b>
-  <div className="compare-grid">{models.map(m=><WinterPrice compact key={m.id} m={m} metal={pl}/>)}</div>
+  <div className="compare-grid">{models.map(m=><strong key={m.id}>{money(cost(m,pl))}</strong>)}</div>
  </div>)}
- <p className="hint">Inkl. moms. Överstruket pris är lägsta priset under de 30 dagarna före kampanjen.</p>
+ <p className="hint">Priserna inkluderar moms och elaggregat. Frakt tillkommer.</p>
  <div className="compare-grid choose">{models.map(m=><a key={m.id} href={productUrl(m.id,metal,false,brown)}>Välj {m.id}</a>)}</div>
  </Modal>}
  </section>
@@ -79,7 +78,7 @@ function Collection({metal,setMetal,brown,setBrown}:{metal:boolean,setMetal:(val
 const guide=(night:boolean)=>[
  {title:"Vilken storlek passar?",text:"Vill du kunna byta om under tak? Välj Sauna 1 med förrum. För fri utsikt på mindre yta har Sauna 2 en hel glasfront. Har du bara två meter på bredden ryms Sauna 3.",image:cover(models[0],false,false,false,night)},
  {title:"Träpanel eller falsad plåt?",text:"Granpanel runt om ger en sammanhållen träfasad. Väljer du plåt får sidorna och baksidan stående falsar, medan fronten behåller träets struktur. Välj mellan svart och brunt trä i båda utförandena.",image:cover(models[2],false,false,false,night)},
- {title:"El eller ved?",text:"Elaggregatet på 9 kW med Wi-Fi ingår. Vill du tända en brasa finns vedkamin med skorstenspaket som tillval till alla tre modellerna. Priset för vedeldning anges i offerten.",image:"insida-1-ved"},
+ {title:"El eller ved?",text:"Elaggregatet på 9 kW med Wi-Fi ingår. Vill du hellre elda med ved? På alla tre modeller kan du välja vedkamin med skorstenspaket för "+money(woodSupplement)+" extra.",image:"insida-1-ved"},
  {title:"Inför leverans",text:"Mät vägen fram till platsen. Berätta om smala passager, träd och höjdskillnader när du skickar din förfrågan. Vi går igenom underlag, transport och lyft med dig och tar med kostnaderna i offerten.",image:cover(models[1],true,false,false,night)}
 ]
 function Guide({tour}:{tour:()=>void}){
@@ -106,7 +105,7 @@ export default function Home(){
  return <><Header home onRequest={()=>show(true)}/><main id="innehall">
  <Hero tour={tour} active={active} select={select}/>
  <Collection metal={metal} setMetal={setMetal} brown={brown} setBrown={setBrown}/><Climate/><Reviews/><Guide tour={()=>tour(1)}/><Visit/></main><Footer/>
- <WinterOffer/>
+ <VisitPopup/>
  {ask&&<HomeRequest initial={{m:models[active],metal,brown}} close={()=>show(false)}/>}
  {showTour>0&&<Tour start={showTour} openingPhoto={heroPhoto(showTour-1,night)} close={()=>tour(0)}/>}</>
 }
