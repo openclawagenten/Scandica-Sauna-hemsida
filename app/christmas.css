@@ -1,0 +1,40 @@
+/* Ge glasdörren plats i utsnittet medan nissen hälsar på. */
+.hero[data-jul] .pic0{--focus:44% center}
+.julscen{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.julscen canvas{display:block;width:100%;mask-image:linear-gradient(to bottom,#000 87%,transparent)}
+.julhalsning{
+ --bubble:clamp(235px,21vw,318px);
+ position:absolute;width:var(--bubble);left:min(var(--greeting-x),100% - var(--bubble) - var(--gap,12px));
+ transform:translateY(-100%);transform-origin:10% 100%;
+ padding:17px 9px 16px;border:1px solid #fff9ef;border-radius:22px;
+ background:#fffaf0;color:#3d392f;text-align:center;
+ filter:drop-shadow(0 5px 16px #24120952);
+ font-size:clamp(.93rem,1.08vw,1.21rem);line-height:1.28;
+ animation:jul-in .38s var(--ease)
+}
+.julhalsning span{display:block;color:#852d2c;font:italic clamp(1.48rem,2.1vw,2rem)/1.14 var(--serif);letter-spacing:-.03em;margin-bottom:3px}
+.julhalsning:after{content:"";position:absolute;left:8px;bottom:-13px;width:25px;height:19px;background:#fffaf0;clip-path:polygon(24% 0,100% 0,0 100%)}
+body:has(.visit-tab) .julhalsning{--gap:44px}
+@keyframes jul-in{from{opacity:0;transform:translateY(-92%) scale(.91)}}
+.hero .julknapp{background:#12141057;border-color:#fff9;width:42px;height:42px}
+.hero .julknapp svg{width:16px;height:16px;fill:currentColor}
+.hero .julknapp:hover{background:#fffaf0}
+@media(min-width:741px) and (min-aspect-ratio:4/5){
+ .julknapp{margin-left:-9px}
+}
+@media(min-width:741px) and (max-aspect-ratio:4/3){
+ .hero[data-jul] .pic0{--focus:36% center}
+}
+@media(min-width:741px) and (max-width:980px) and (min-aspect-ratio:4/5){
+ .julhalsning{margin-top:-5.5svh}
+}
+@media(max-width:740px),(max-aspect-ratio:4/5){
+ body:has(.visit-tab) .julhalsning{--gap:min(7vw,32px)}
+ .hero[data-jul] .pic0{--focus:62.5% center}
+ .hero .julknapp{position:absolute;left:83px;top:calc(var(--bar) + 12px);height:39px;width:39px}
+ .julhalsning{--bubble:clamp(183px,52vw,232px);padding:10px 6px;font-size:.85rem;border-radius:16px}
+ .julhalsning span{font-size:clamp(1.19rem,5.25vw,1.5rem)}
+}
+@media(max-width:740px){
+ .hero[data-jul] .pic0{height:clamp(51%,114% - 433px,61%)}
+}

@@ -11,6 +11,7 @@ import {Reviews} from "./reviews"
 import {Visit} from "./visit"
 import {VisitPopup} from "./visit-popup"
 import {HomeRequest} from "./inquiry"
+import {useChristmas} from "./christmas"
 
 const slides=["Bastu med förrum vid en insjö","Bastu med panoramafönster och sidoentré vid vattnet","Kompakt bastu med falsad plåt i en trädgård"]
 
@@ -22,7 +23,8 @@ function Hero({tour,active,select}:{tour:(id:number)=>void,active:number,select:
  const move=(d:number)=>select(n=>(n+d+slides.length)%slides.length)
  const swipe=useSwipe(move)
  const model=models[active],night=useNight()
- return <section className="hero" aria-label="Utomhusbastur" {...swipe}>
+ const christmas=useChristmas(active===0)
+ return <section className="hero" data-jul={christmas.crop||undefined} aria-label="Utomhusbastur" {...swipe}>
  <div className="hero-camera">{slides.map((slide,i)=>
   <div className={`hero-pic pic${i} ${active===i?"visible":""}`} key={i} aria-hidden={i!==active}>
    <LightPair dusk={heroPhoto(i,true)} day={heroPhoto(i,false)} first={i===0} priority={active===i}
@@ -30,6 +32,7 @@ function Hero({tour,active,select}:{tour:(id:number)=>void,active:number,select:
   </div>
  )}</div>
  <div className="shade"/>
+ {christmas.overlay}
  <div className="hero-layer limit">
  <div className="hero-copy">
  <p className="kicker">Skandinaviska utomhusbastur</p>
@@ -39,7 +42,7 @@ function Hero({tour,active,select}:{tour:(id:number)=>void,active:number,select:
  <button className="play" onClick={()=>tour(model.id)}><span><Play size={16} fill="currentColor" strokeWidth={1}/></span>Kliv in i bastun</button></div>
  </div>
  <div className="hero-bottom">
- <div className="slide-controls"><Controls step={move} label="modell"/><div className="progress" aria-hidden="true">0{active+1}<i><b style={{width:((active+1)*100/3)+'%'}}/></i><span>03</span></div><LightSwitch/></div>
+ <div className="slide-controls"><Controls step={move} label="modell"/><div className="progress" aria-hidden="true">0{active+1}<i><b style={{width:((active+1)*100/3)+'%'}}/></i><span>03</span></div><LightSwitch/>{christmas.control}</div>
  <a className="slide-link" aria-live="polite" href={productUrl(model.id,true)}><span>{modelName(model.id)}<small>{model.area} m² &nbsp;·&nbsp; {model.heading}</small></span><i className="round"><Plus/></i></a>
  </div>
  </div></section>
