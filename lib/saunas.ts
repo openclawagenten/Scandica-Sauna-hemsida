@@ -11,9 +11,9 @@ export function productUrl(id:number,metal=false,fire=false,brown=false){
  return "/bastu/scandica-sauna-"+id+(params?"?"+params:"")
 }
 export const models=[
- {id:1,base:119000, width:"3,20", depth:"2,30",area:"7,36", heading:"Med förrum", short:"Separat förrum och panoramafönster", text:"Kliv in i ett eget förrum och lämna skor och handduk där innan du öppnar dörren till värmen. Från lavarna har du fri sikt genom det två meter breda fönstret.",door:"Via separat förrum",extra:"Välj förrum på höger eller vänster sida. Ange gärna vilken sida som passar i din förfrågan.",woodCover:"ett-tra",metalCover:"ett-plat"},
- {id:2,base:89000,width:"2,30", depth:"2,00",area:"4,60",heading:"Panorama",short:"Helglasad front och entré på sidan",text:"Här sitter dörren på sidan så att hela fronten kan öppna sig mot utsikten. Vänd det två meter breda fönstret mot sjön, skogen eller din favoritplats i trädgården.",door:"På sidan",extra:"Lämna plats vid sidan av bastun så att entrén går att använda även intill en häck eller husvägg.",woodCover:"tva-tra",metalCover:"tva-plat"},
- {id:3,base:79000,width:"2,00",depth:"2,00",area:"4,00",heading:"Kompakt",short:"Fyra sittplatser på fyra kvadratmeter",text:"Vår minsta bastu har plats för upp till fyra personer. Med glasdörr och fönster på framsidan blir det lätt att hitta en plats även i en mindre trädgård.",door:"På framsidan",extra:"Den kvadratiska formen gör modellen enkel att placera i ett hörn. Planera för fri yta framför glasdörren.",woodCover:"tre-tra",metalCover:"tre-plat"}
+ {id:1,base:119000, width:"3,20", depth:"2,30",height:"2,50",area:"7,36", heading:"Med förrum", short:"Separat förrum och panoramafönster", text:"Kliv in i ett eget förrum och lämna skor och handduk där innan du öppnar dörren till värmen. Från lavarna har du fri sikt genom det två meter breda fönstret.",door:"Via separat förrum",extra:"Välj förrum på höger eller vänster sida. Ange gärna vilken sida som passar i din förfrågan.",woodCover:"ett-tra",metalCover:"ett-plat"},
+ {id:2,base:89000,width:"2,30", depth:"2,00",height:"2,50",area:"4,60",heading:"Panorama",short:"Helglasad front och entré på sidan",text:"Här sitter dörren på sidan så att hela fronten kan öppna sig mot utsikten. Vänd det två meter breda fönstret mot sjön, skogen eller din favoritplats i trädgården.",door:"På sidan",extra:"Lämna plats vid sidan av bastun så att entrén går att använda även intill en häck eller husvägg.",woodCover:"tva-tra",metalCover:"tva-plat"},
+ {id:3,base:79000,width:"2,00",depth:"2,00",height:"2,50",area:"4,00",heading:"Kompakt",short:"Fyra sittplatser på fyra kvadratmeter",text:"Vår minsta bastu har plats för upp till fyra personer. Med glasdörr och fönster på framsidan blir det lätt att hitta en plats även i en mindre trädgård.",door:"På framsidan",extra:"Den kvadratiska formen gör modellen enkel att placera i ett hörn. Planera för fri yta framför glasdörren.",woodCover:"tre-tra",metalCover:"tre-plat"}
 ]
 export type Model=typeof models[number]
 export const metalSupplement=4000
@@ -63,7 +63,7 @@ export function gallery(model:Model,metal:boolean,fire=false,brown=false,night=t
 }
 export function specs(m:Model,metal:boolean,fire:boolean,brown=false){
  return [
-  ["Yttermått",size(m).slice(0,-2)+" × 2,50 m (B × D × H)"],
+  ["Yttermått",[m.width,m.depth,m.height].join(" × ")+" m (B × D × H)"],
   ["Byggarea",m.area+" m²"],["Entré",m.door],
   ["Glas",m.id===3?"8 mm härdat glas i fönster och dörr":"200 × 195 cm panoramafönster. Fönster och dörr i 8 mm härdat glas"],
   ["Stomme","Skandinavisk gran, 95 × 45 mm"],["Fasad",facade(metal,brown)],

@@ -47,7 +47,7 @@ function Hero({tour,active,select}:{tour:(id:number)=>void,active:number,select:
 function Collection({metal,setMetal,brown,setBrown}:{metal:boolean,setMetal:(value:boolean)=>void,brown:boolean,setBrown:(value:boolean)=>void}){
  const [compare,show]=useState(false),night=useNight()
  return <section className="collection section limit" id="modeller">
- <div className="section-head"><div className="collection-intro"><div><p className="kicker">Tre modeller</p><h2>Våra bastur</h2></div><LightSwitch/></div>
+ <div className="section-head"><div className="collection-intro"><div><p className="kicker">Tre modeller</p><h2>Våra bastumodeller</h2></div><LightSwitch/></div>
  <div><Switcher metal={metal} setMetal={setMetal}/><Colours metal={metal} brown={brown} onChange={setBrown}/></div></div>
  <div className="products" aria-live="polite">{models.map(m=><a key={m.id} href={productUrl(m.id,metal,false,brown)} className={"model-card card"+m.id}>
  <div className={"model-photo"+(metal&&m.id===1?" panorama":"")}>
@@ -55,8 +55,14 @@ function Collection({metal,setMetal,brown,setBrown}:{metal:boolean,setMetal:(val
    day={picture(cover(m,metal,false,brown,false))}
    alt={m.heading+(night?" i kvällsljus, ":" i dagsljus, ")+(brown?"brunt":"svart")+(metal?" trä på fronten och falsad plåt":" trä runt om")}/>
  </div>
- <div className="card-title"><h3>{modelName(m.id)}</h3><span>{m.area} m²</span></div>
+ <div className="card-title"><h3>{modelName(m.id)}</h3></div>
  <p>{m.short}</p>
+ <dl className="model-dimensions">
+  <div><dt>Yta</dt><dd>{m.area} m²</dd></div>
+  <div><dt>Bredd</dt><dd>{m.width} m</dd></div>
+  <div><dt>Djup</dt><dd>{m.depth} m</dd></div>
+  <div><dt>Höjd</dt><dd>{m.height} m</dd></div>
+ </dl>
  <div className="model-bottom"><span>Från <strong>{money(cost(m,metal))}</strong></span><span className="model-link">Visa modell</span></div>
  </a>)}</div>
  <div className="under-cards">
@@ -66,7 +72,7 @@ function Collection({metal,setMetal,brown,setBrown}:{metal:boolean,setMetal:(val
  </div>
  {compare&&<Modal close={()=>show(false)} label="Jämför modellerna" style="comparison"><p className="kicker">Scandica Sauna</p><h2>Jämför modellerna</h2>
  <div className="compare-grid">{models.map(m=><div key={m.id}><a href={productUrl(m.id,metal,false,brown)}><img alt={m.heading} src={picture(cover(m,metal,false,brown,night))} style={{objectPosition:metal&&m.id===1?"94%":"center"}}/><h3>{shortModelName(m.id)}</h3></a></div>)}</div>
- {[["Bredd × djup",...models.map(size)],["Höjd","2,50 m","2,50 m","2,50 m"],["Entré","Förrum","Sida","Front"],["Glas","Panorama","Panorama","Delad front"],["El, 9 kW","Ingår","Ingår","Ingår"],["Vedkamin med skorstenspaket",...models.map(()=>"+"+money(woodSupplement))]].map(([label,...row])=><div key={label} className="compare-row"><b>{label}</b><div className="compare-grid">{row.map((v,i)=><span key={i}>{v}</span>)}</div></div>)}
+ {[["Bredd × djup",...models.map(size)],["Höjd",...models.map(m=>m.height+" m")],["Entré","Förrum","Sida","Front"],["Glas","Panorama","Panorama","Delad front"],["El, 9 kW","Ingår","Ingår","Ingår"],["Vedkamin med skorstenspaket",...models.map(()=>"+"+money(woodSupplement))]].map(([label,...row])=><div key={label} className="compare-row"><b>{label}</b><div className="compare-grid">{row.map((v,i)=><span key={i}>{v}</span>)}</div></div>)}
  {[false,true].map(pl=> <div className="compare-row" key={String(pl)}><b>{pl?"Falsad plåt":"Träpanel"}, från</b>
   <div className="compare-grid">{models.map(m=><strong key={m.id}>{money(cost(m,pl))}</strong>)}</div>
  </div>)}

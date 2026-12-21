@@ -30,14 +30,14 @@ return <>
  <div className={onRequest?"bar limit home-bar":"bar limit"}><Brand/>
  <nav className="desktop" aria-label="Huvudmeny">
  <div className="nav-item">
- <button className="models-link" onClick={()=>show(!drop)} aria-expanded={drop}>Våra bastur <ChevronDown size={16}/></button>
+ <button className="models-link" onClick={()=>show(!drop)} aria-expanded={drop}>Våra bastumodeller <ChevronDown size={16}/></button>
  {drop&&<div className="dropdown" onClick={()=>show(false)}>{models.map(m=><a key={m.id} href={productUrl(m.id)}><img alt="" src={picture(cover(m,false,false,false,night))}/><span>{modelName(m.id)}<small>{m.heading} · {m.area} m²</small></span></a>)}<a href="/#modeller">Jämför alla modeller</a><a href="/#visning">Se bastun i Ullared</a></div>}
  </div>{links}</nav>
  <div className="bar-actions"><PhoneLink/>
  {onRequest&&<button type="button" className="pill header-quote" aria-haspopup="dialog" onClick={()=>{toggle(false);show(false);onRequest()}}>Begär offert</button>}
  <button aria-label={menu?"Stäng meny":"Öppna meny"} className="menu-toggle" onClick={()=>toggle(!menu)} aria-expanded={menu}>{menu?<X/>:<Menu/>}</button></div>
  </div>
- {menu&&<nav aria-label="Mobilmeny" onClick={()=>toggle(false)} className="mobile-nav"><a href="/#modeller">Våra bastur</a>{models.map(m=><a className="small-product" key={m.id} href={productUrl(m.id)}><img alt="" src={picture(cover(m,false,false,false,night))}/>{modelName(m.id)}</a>)}<a href="/#visning">Se bastun i Ullared</a>{links}<PhoneLink/></nav>}
+ {menu&&<nav aria-label="Mobilmeny" onClick={()=>toggle(false)} className="mobile-nav"><a href="/#modeller">Våra bastumodeller</a>{models.map(m=><a className="small-product" key={m.id} href={productUrl(m.id)}><img alt="" src={picture(cover(m,false,false,false,night))}/>{modelName(m.id)}</a>)}<a href="/#visning">Se bastun i Ullared</a>{links}<PhoneLink/></nav>}
  </header>
  </>
 }
@@ -89,7 +89,7 @@ return <footer id="kontakt">
  <div className="contact-actions"><strong>Christer T-Juneborg, VD</strong><PhoneLink className="pill light"/><a href={"mailto:"+mail}><Mail size={18}/>{mail}</a></div>
  </div>
  <div className="foot-cols"><div><Brand/></div>
- <div><strong>Våra bastur</strong>{models.map(m=><a key={m.id} href={productUrl(m.id)}>{modelName(m.id)}</a>)}</div>
+ <div><strong>Våra bastumodeller</strong>{models.map(m=><a key={m.id} href={productUrl(m.id)}>{modelName(m.id)}</a>)}</div>
  <div><strong>Hjälp inför köpet</strong><a href="/#material">Material och isolering</a><a href="/#guide">Bastuguiden</a><a href="/#fragor">Vanliga frågor</a><a href="/kopvillkor">Köpvillkor och leverans</a></div>
  <div><strong>Kundservice</strong><a href="/#visning">Se bastun i Ullared</a><a href="/angra">Ångra köp</a><a href="/integritet">Integritet</a><a href={"mailto:"+mail}>Kontakta oss</a></div>
  </div>

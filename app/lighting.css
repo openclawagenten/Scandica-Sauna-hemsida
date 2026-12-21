@@ -70,6 +70,12 @@ img[data-blend=loading]{opacity:0}
  .gallery button.light-toggle{top:12px;left:12px;--size:29px}
  .collection-intro h2{font-size:clamp(2.6rem,10.5vw,4.2rem)}
 }
+@media(max-width:640px){
+ .collection-intro{position:relative}
+ .collection-intro .light-toggle{position:absolute;right:0;top:0;--size:28px}
+ .collection-intro .kicker{min-height:38px;margin-bottom:12px}
+ .collection-intro h2{font-size:clamp(1.95rem,10vw,3.5rem)}
+}
 /* Behåll hela fönsterkarmen i bild, även när bilden rullas förbi. */
 .immerse{background:#1a201d}
 .immerse picture{display:block;width:100%;aspect-ratio:1672/941}
@@ -96,7 +102,7 @@ img[data-blend=loading]{opacity:0}
 .phone.ask-us{display:flex;max-width:100%;width:fit-content}
 .phone.inline-phone{font-size:.92rem;gap:7px}
 .inline-phone .portrait{width:30px;height:30px}
-@media(min-width:951px) and (max-width:1190px){
+@media(min-width:951px) and (max-width:1250px){
  .bar.home-bar .phone{width:65px;gap:4px;padding:0 4px 0 6px}
  .home-bar .phone .portrait{width:32px;height:32px}
 }
@@ -118,6 +124,9 @@ img[data-blend=loading]{opacity:0}
  .bar.home-bar .header-quote{padding-inline:10px;font-size:.81rem}
  .bar.home-bar .menu-toggle{width:38px;margin-right:-5px}
 }
+@media(max-width:380px){
+ .crumbs{font-size:.75rem;gap:clamp(2px,10vw - 30px,8px)}
+}
 @media(max-width:360px){
  .bar.home-bar{width:calc(100% - 24px)}
  .home-bar .brand>span{font-size:.76rem}
@@ -128,7 +137,6 @@ img[data-blend=loading]{opacity:0}
  .config h1{font-size:clamp(1.55rem,8vw,1.8rem)}
  .hero .hero-actions .pill{padding-inline:12px}
  .hero .hero-actions .play,.hero .hero-actions .pill{font-size:.82rem;white-space:nowrap}
- .crumbs{font-size:.75rem;gap:6px}
  .hero .hero-actions{gap:12px}
  .collection .switcher button{padding-inline:6px;gap:5px}
  .collection-intro{gap:7px}

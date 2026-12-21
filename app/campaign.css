@@ -1,6 +1,10 @@
 /* Modellpriser och val */
 .model-card{display:flex;flex-direction:column;container-type:inline-size}
 .model-card>p{flex:1}
+.model-dimensions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:18px;line-height:1.35;font-variant-numeric:tabular-nums}
+.model-dimensions>div+div{border-left:1px solid var(--line);padding-left:clamp(6px,3.8cqw,20px)}
+.model-dimensions dt{font-size:clamp(.75rem,3.4cqw,.84rem);color:var(--muted)}
+.model-dimensions dd{font-size:clamp(.79rem,4.35cqw,1.02rem);color:var(--ink);letter-spacing:-.02em;white-space:nowrap;margin-top:4px;font-weight:600}
 .model-bottom{gap:12px;flex-flow:row wrap;align-items:center}
 .model-bottom strong{font-size:clamp(1.22rem,5.9cqw,1.7rem);letter-spacing:-.04em;white-space:nowrap}
 .model-link{white-space:nowrap;font-size:.9rem}

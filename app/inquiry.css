@@ -2,7 +2,7 @@
 .home-bar .bar-actions{gap:10px}
 .home-bar .header-quote{min-height:46px;background:#fff;color:#161616;border:1px solid #0002;padding-inline:22px}
 .home-bar .header-quote:hover{background:#f5f5f5;border-color:#0004}
-@media(min-width:951px) and (max-width:1190px){
+@media(min-width:951px) and (max-width:1250px){
  .home-bar .desktop{font-size:.91rem;gap:16px}
  .home-bar .header-quote{padding-inline:16px;font-size:.92rem}
  .home-bar .phone{width:46px;padding:0}

@@ -66,6 +66,8 @@ try {
     const html = await page.text()
     assert.ok(html.includes('data-path="' + route + '"'), route)
     assert.doesNotMatch(html, /\bSauna\s+[123]\b/i)
+    assert.doesNotMatch(html, /våra\s+bastur\b/i)
+    assert.ok(html.includes("Våra bastumodeller"), route)
     assert.ok(html.includes('aria-label="Scandica Sauna, startsida"'))
     const prices = ["119 000 kr", "89 000 kr", "79 000 kr"]
     const text = html.replace(/\s+/g, " ")
