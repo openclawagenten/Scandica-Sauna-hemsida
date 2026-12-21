@@ -2,7 +2,7 @@
 @font-face{font-display:swap;font-family:'DM';src:url('/typsnitt/DMSans_700Bold.woff') format('woff');font-weight:550 900}
 @font-face{font-display:swap;font-family:'Cormorant';src:url('/typsnitt/CormorantGaramond_400Regular.woff') format('woff')}
 @font-face{font-display:swap;font-family:'Cormorant';src:url('/typsnitt/CormorantGaramond_400Regular_Italic.woff') format('woff');font-style:italic}
-:root{--ink:#212720;--muted:#62675f;--cream:#f9f8f4;--paper:#f0efe8;--line:#d5d5ca;--edge:5.2vw;--bar:85px;--serif:'Cormorant',Georgia,serif;--ease:cubic-bezier(.22,.7,.27,1);--amber:#9a6439}
+:root{--ink:#212720;--muted:#62675f;--cream:#f9f8f4;--paper:#f0efe8;--line:#d5d5ca;--edge:5.2vw;--bar:85px;--serif:'Cormorant',Georgia,serif;--ease:cubic-bezier(.22,.7,.27,1);--amber:#9a6439;--winter-red:#ae2832}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:var(--bar);-webkit-text-size-adjust:100%}
 body,h1,h2,h3,h4,p,ol,ul,figure,dialog,fieldset{margin:0;padding:0}

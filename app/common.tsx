@@ -2,7 +2,7 @@
 import {useEffect,useRef,useState, type ReactNode} from 'react'
 import {Phone,Menu,X,ChevronDown,ChevronLeft,ChevronRight,Check,Plus,Mail,Flame,Zap} from "lucide-react"
 import {useNight} from "./lighting"
-import {cover,models,modelName,call,phone,mail,productUrl,picture,colourName,money,woodSupplement} from '@/lib/saunas'
+import {cover,models,modelName,call,phone,mail,productUrl,picture,colourName,money,woodSupplement,cost,saving,type Model} from '@/lib/saunas'
 
 export function Brand(){
 return <a className="brand" href="/" aria-label="Scandica Sauna, startsida"><svg width="48" height="48" viewBox="0 0 52 50" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" aria-hidden="true"><path d="M12 35C25 21 5 20 17 7M24 35C39 19 14 17 29 2M36 35C49 21 29 20 41 7M4 42H48M10 48H42"/></svg><span>SCANDICA<small>SAUNA</small></span></a>
@@ -55,8 +55,22 @@ export function Heating({fire,onChange}:{fire:boolean,onChange:(fire:boolean)=>v
   </div>
  </>
 }
-export function SelectionPrice({price}:{price:number}){
- return <span className="selection-price"><strong>{money(price)}</strong> <small>inkl. moms</small></span>
+type PriceProps={m:Model,metal:boolean,fire?:boolean,extras?:number}
+export function ModelPrice({m,metal,fire=false,extras=0}:PriceProps){
+ const amount=cost(m,metal,fire)+extras
+ const discount=saving(m)
+ if(!discount)return <strong>{money(amount)}</strong>
+ return <span className="winter-pair">
+  <span><span className="price-label">Tidigare lägsta pris</span><s>{money(amount+discount)}</s></span>
+  <span><span className="price-label">Vinterpris</span><strong>{money(amount)}</strong></span>
+ </span>
+}
+export function SelectionPrice(props:PriceProps){
+ const discount=saving(props.m)
+ return <span className="selection-price">
+  <ModelPrice {...props}/>
+  <small>{discount>0&&<>Du sparar {money(discount)} · </>}inkl. moms</small>
+ </span>
 }
 export function Switcher({metal,setMetal}:{metal:boolean,setMetal:(v:boolean)=>void}){
  return <div className="switcher" role="group" aria-label="Fasad">{[false,true].map(pl=><button key={String(pl)} aria-pressed={pl===metal} onClick={()=>setMetal(pl)}><span className={pl?"finish metal":"finish"} aria-hidden="true"/>{pl?'Falsad plåt':'Träpanel'}{metal===pl&&<Check size={17}/>}</button>)}</div>

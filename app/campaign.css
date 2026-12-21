@@ -45,6 +45,51 @@
  .heating button small{font-size:.76rem}
 }
 
+/* Vinterpriser */
+.winter-pair{display:inline-flex;align-items:flex-end;gap:6px clamp(14px,1.4vw,25px);line-height:1.15;flex-wrap:wrap}
+.winter-pair>span{display:flex;flex-direction:column;justify-content:space-between;align-self:stretch;gap:5px}
+.winter-pair .price-label{font-size:.76rem;letter-spacing:0;color:var(--muted);font-weight:400;line-height:1.35}
+.winter-pair>span:last-child .price-label{color:var(--winter-red);font-weight:600}
+.winter-pair s{color:var(--muted);white-space:nowrap;letter-spacing:-.02em;font-size:clamp(.93rem,.72em,1.3rem);text-decoration-thickness:1px;line-height:1.45}
+.winter-pair strong{color:var(--winter-red);font-weight:700;letter-spacing:-.04em;line-height:1.14;white-space:nowrap}
+.selection-price:has(.winter-pair){display:flex;flex-direction:column;gap:9px}
+.selection-price:has(.winter-pair) small{font-size:.86rem}
+.model-bottom:has(.model-saving){display:grid;grid-template-columns:1fr auto;gap:10px 4px;line-height:1.3}
+.model-bottom .model-amount:has(.winter-pair){grid-column:1/-1}
+.model-amount .winter-pair{font-size:clamp(1.23rem,6.6cqw,1.78rem);gap:clamp(10px,6cqw,28px)}
+.model-amount .winter-pair strong{font-size:inherit}
+.model-saving{font-size:clamp(.78rem,4cqw,.92rem);color:var(--ink)}
+.others .winter-pair{margin-top:11px;font-size:1.32rem;gap:6px 12px}
+.others .winter-pair strong{font-size:1em}
+@media(max-width:500px),(min-width:871px) and (max-width:1160px){
+ .others a:has(.winter-pair){display:grid;grid-template-columns:39% 1fr;gap:4px 14px}
+ .others a:has(.winter-pair)>div{display:contents}
+ .others a:has(.winter-pair) img{grid-row:1/4;width:100%}
+ .others a:has(.winter-pair) p{margin:0}
+ .others .winter-pair{grid-column:1/-1;gap:6px 24px}
+}
+.compare-row .winter-pair{font-size:1.22rem;gap:4px 12px;align-items:baseline}
+.compare-row .winter-pair>span,.compare-row .winter-pair strong,.selected-product .winter-pair strong{font-size:inherit}
+.compare-row .price-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.compare-row .winter-pair s{font-size:.9rem}
+@container(max-width:255px){
+ .model-amount .price-label{font-size:.69rem}
+ .model-amount .winter-pair{font-size:1.13rem;gap:8px}
+ .model-amount .winter-pair s{font-size:.85rem}
+ .model-saving,.model-bottom .model-link{font-size:.76rem}
+}
+@media(max-width:740px){
+ .compare-row .winter-pair{display:flex;flex-direction:column;font-size:clamp(.82rem,3.8vw,1.08rem);gap:1px}
+ .compare-row .winter-pair s{font-size:clamp(.75rem,3.35vw,.92rem)}
+ .others .winter-pair{font-size:1.15rem}
+}
+@media(max-width:420px){
+ .selection-price .winter-pair{font-size:clamp(1.25rem,6.6vw,1.65rem);gap:12px}
+ .selection-price .winter-pair s{font-size:1rem}
+ .inquiry .selection-price .winter-pair{font-size:clamp(1.22rem,6.3vw,1.52rem)}
+ .inquiry .selection-price .price-label{font-size:.72rem}
+}
+
 /* Visning i Ullared */
 .visit-ullared{display:grid;grid-template-columns:1fr 1.18fr;gap:clamp(36px,6.5vw,120px);align-items:center}
 .visit-invitation h2{font-size:clamp(3.1rem,5.25vw,6rem);margin-bottom:20px;text-wrap:balance}
@@ -120,6 +165,12 @@
 .visit-tab{right:0;top:46%;transform:translateY(-50%);background:var(--ink);color:#fffaf2;writing-mode:vertical-rl;font-size:.82rem;letter-spacing:.035em;font-weight:600;line-height:1;border-radius:9px 0 0 9px;padding:18px 12px;transition:background .22s}
 .visit-tab:hover{background:#414d3d}
 .visit-tab:focus-visible{outline-offset:-4px}
+.winter-popup .kicker,.winter-popup h2 span{color:var(--winter-red)}
+.winter-popup h2 span{white-space:nowrap}
+.winter-popup .pill{padding-inline:14px}
+.winter-tab{background:#822730;white-space:nowrap}
+.winter-tab:hover{background:#66232b}
+.winter-tab:focus-visible{outline-color:var(--cream)}
 @keyframes open-popup{from{opacity:0;transform:translateY(16px)}}
 @media(max-width:740px),(max-aspect-ratio:4/5){
  .visit-popup,.visit-popup.on-product{left:auto;right:12px;bottom:max(12px,env(safe-area-inset-bottom));width:min(360px,100% - 24px)}
@@ -129,7 +180,7 @@
  .popup-copy p:not(.kicker){font-size:.88rem;margin:9px 0 14px}
  .visit-popup img{height:min(14svh,115px)}
  .visit-tab{top:32%;padding:14px 0;font-size:.72rem;width:min(27px,var(--edge));display:grid;place-items:center}
- .visit-tab:after{content:"";position:absolute;inset:0 0 0 -4px}
+ .visit-tab:after{content:"";position:absolute;inset:0 0 0 -6px}
 }
 @media(max-width:365px){
  .visit-dialog .visit-invitation{padding:18px}
@@ -153,4 +204,5 @@
  .popup-copy p:not(.kicker){margin:7px 0 10px}
 }
 body:is(.modal-open,.nav-open) :is(.visit-popup,.visit-tab){display:none}
+body:has(.dropdown) :is(.visit-popup,.visit-tab){display:none}
 @media print{.visit-popup,.visit-tab{display:none}}

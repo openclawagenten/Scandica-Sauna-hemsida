@@ -70,6 +70,7 @@ try {
     assert.ok(html.includes("Våra bastumodeller"), route)
     assert.ok(html.includes('aria-label="Scandica Sauna, startsida"'))
     const prices = ["119 000 kr", "89 000 kr", "79 000 kr"]
+    const winterPrices = ["109 480 kr", "81 880 kr", "72 680 kr"]
     const text = html.replace(/\s+/g, " ")
     for (const [i, price] of prices.entries()) {
       if (route === "/" || route === "/bastu/scandica-sauna-" + (i + 1)) {
@@ -79,7 +80,8 @@ try {
           assert.ok(html.includes("<title>" + name + " – "))
           assert.ok(html.includes("<h1>" + name + "</h1>"))
         }
-        assert.ok(text.includes(price), route + " saknar grundpriset " + price)
+        assert.ok(text.includes("<s>" + price + "</s>"), route + " saknar grundpriset " + price)
+        assert.ok(text.includes("<strong>" + winterPrices[i] + "</strong>"), route + " saknar vinterpriset " + winterPrices[i])
       }
     }
   }
@@ -101,7 +103,7 @@ try {
   }
   assert.equal(orders.length, 1)
   assert.equal(orders[0].id, id)
-  assert.equal(orders[0].price, 131500)
+  assert.equal(orders[0].price, 121980)
   assert.equal(orders[0].configuration.woodSurcharge, 12500)
   assert.equal(orders[0].extra, 1700)
   assert.equal(orders[0].mailStatus, "local")
@@ -114,7 +116,7 @@ try {
   const customer = await post({action: "view", email, secret: offer.secret})
   assert.equal(customer.offer.id, id)
   assert.equal(customer.offer.shipping, 1600)
-  assert.equal(customer.offer.price + customer.offer.extra + customer.offer.shipping, 134800)
+  assert.equal(customer.offer.price + customer.offer.extra + customer.offer.shipping, 125280)
   assert.equal(outbound, 0)
   console.log("OK – lokala sidor, D1, inloggning, offertförfrågan och kundoffert. Inga externa anrop.")
 } finally {

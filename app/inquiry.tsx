@@ -5,7 +5,7 @@ import {useNight} from "./lighting"
 import {Modal,Switcher,Colours,PhoneLink,Heating,SelectionPrice} from "./common"
 import {Accessories} from "./accessories"
 import {configuration,extrasTotal,type Counts} from "@/lib/options"
-import {colourName,cost,cover,finishName,heatName,mail,modelName,shortModelName,models,money,picture,metalSupplement,woodSupplement,type Model} from "@/lib/saunas"
+import {colourName,cover,finishName,heatName,mail,modelName,shortModelName,models,money,picture,metalSupplement,woodSupplement,type Model} from "@/lib/saunas"
 import {send} from "@/lib/shop"
 import "./inquiry.css"
 
@@ -14,7 +14,7 @@ export function Request({m,metal,fire,brown,counts,close,children}:{close:()=>vo
  const night=useNight()
  const [status,setStatus]=useState(""),[receipt,done]=useState(""),key=useRef(""),lastPayload=useRef("")
  const config=configuration(brown,counts), extras=extrasTotal(config)
- const price=cost(m,metal,fire)+extras
+ const selection={m,metal,fire,extras}
  const custom=!!children&&!receipt
  const modalTop=useRef<HTMLDivElement>(null)
  async function submit(e:React.FormEvent<HTMLFormElement>){
@@ -37,7 +37,7 @@ export function Request({m,metal,fire,brown,counts,close,children}:{close:()=>vo
  <div className={custom?"inquiry-columns":""}>
  {custom&&<fieldset className="inquiry-options" disabled={status==="wait"}>{children}</fieldset>}
  <div>
- {custom?<div className="quick-total" aria-live="polite"><SelectionPrice price={price}/></div>:<div className="selected-product"><img src={picture(cover(m,metal,fire,brown,night))} alt="" style={{objectPosition:metal&&m.id===1?"94%":"center"}}/><div><strong>{modelName(m.id)}</strong><p>{finishName(metal)} · {colourName(brown)} · {heatName(fire)}</p><SelectionPrice price={price}/></div></div>}
+ {custom?<div className="quick-total" aria-live="polite"><SelectionPrice {...selection}/></div>:<div className="selected-product"><img src={picture(cover(m,metal,fire,brown,night))} alt="" style={{objectPosition:metal&&m.id===1?"94%":"center"}}/><div><strong>{modelName(m.id)}</strong><p>{finishName(metal)} · {colourName(brown)} · {heatName(fire)}</p><SelectionPrice {...selection}/></div></div>}
  {!custom&&(fire||config.items.length>0)&&<div className="quote-lines">
   <b>Val som ingår i priset</b>
   {fire&&<p><span>Vedkamin med skorstenspaket</span><span>{money(woodSupplement)}</span></p>}

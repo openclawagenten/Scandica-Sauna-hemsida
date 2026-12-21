@@ -2,8 +2,8 @@
 import {useEffect,useRef,useState} from 'react'
 import {Maximize2,ChevronRight} from 'lucide-react'
 import {LightSwitch,Scene,useNight} from "@/app/lighting"
-import {Header, Footer, Controls, Info, Modal, Switcher, Colours, Heating, SelectionPrice, useSwipe} from '@/app/common'
-import {cover,cost,facade,gallery,modelName,money,picture,productUrl,size,specs,stove,type Model,type Shot,models,metalSupplement} from '@/lib/saunas'
+import {Header, Footer, Controls, Info, Modal, Switcher, Colours, Heating, SelectionPrice, ModelPrice, useSwipe} from '@/app/common'
+import {cover,facade,gallery,modelName,money,picture,productUrl,size,specs,stove,type Model,type Shot,models,metalSupplement} from '@/lib/saunas'
 import {Accessories} from "@/app/accessories"
 import {Tour} from "@/app/tour"
 import {configuration,extrasTotal,type Counts} from "@/lib/options"
@@ -46,7 +46,7 @@ export default function Product({m,startMetal,startFire,startBrown}:{m:Model,sta
  const [brown,tint]=useState(startBrown),[counts,update]=useState<Counts>({}),[tour,openTour]=useState(false)
  const night=useNight()
  const extras=extrasTotal(configuration(brown,counts))
- const price=cost(m,metal,fire)+extras
+ const selection={m,metal,fire,extras}
  const name=modelName(m.id),shots=gallery(m,metal,fire,brown,night)
  const select=(a:boolean,b:boolean,c=brown)=>{change(a);heat(b);tint(c);window.history.replaceState(window.history.state,"",productUrl(m.id,a,b,c))}
  return <><Header/><main id="innehall" className="product-main limit">
@@ -56,7 +56,7 @@ export default function Product({m,startMetal,startFire,startBrown}:{m:Model,sta
  <div className="config">
  <p className="kicker">{m.heading} &nbsp;·&nbsp; {m.area} m²</p><h1>{name}</h1>
  <p className="intro wide-intro">{m.text}</p>
- <div className="p-price" aria-live="polite"><SelectionPrice price={price}/></div>
+ <div className="p-price" aria-live="polite"><SelectionPrice {...selection}/></div>
  <div className="opt-title">Fasad<span>{metal?"+ "+money(metalSupplement):"Standard"}</span></div>
  <Switcher metal={metal} setMetal={a=>select(a,fire)}/>
  <Colours metal={metal} brown={brown} onChange={v=>select(metal,fire,v)}/>
@@ -64,7 +64,7 @@ export default function Product({m,startMetal,startFire,startBrown}:{m:Model,sta
  <Heating fire={fire} onChange={f=>select(metal,f)}/>
  <p className="hint">{stove(m,fire)}</p>
  <Accessories counts={counts} update={update}/>
- <div className="sum-selection" aria-live="polite"><SelectionPrice price={price}/></div>
+ <div className="sum-selection" aria-live="polite"><SelectionPrice {...selection}/></div>
  <p className="hint">{extras>0?"Varav valda tillbehör "+money(extras)+". ":""}Frakt tillkommer i offerten.</p>
  <button className="pill dark full-button" onClick={()=>show(true)}>Begär offert</button>
  <p className="hint centered">Du får totalpris med frakt och leveranstid. Offerten är kostnadsfri och inte bindande för dig.</p>
@@ -75,8 +75,8 @@ export default function Product({m,startMetal,startFire,startBrown}:{m:Model,sta
  <Info title="Leverans och installation"><p>Vi beräknar frakten utifrån ditt postnummer. Berätta hur långt det är från närmaste körbara väg till platsen. Markarbete, lyft och installation ligger utanför grundpriset. Vi bekräftar vad som ingår i leveransen före beställning.</p><a className="text-link" href="/kopvillkor">Läs köpvillkoren</a></Info></div>
  </div>
  </div>
- <div className="others"><h2>Fler modeller</h2><div>{models.filter(other=>other.id!==m.id).map(other=><a href={productUrl(other.id,metal,fire,brown)} key={other.id}><img loading="lazy" src={picture(cover(other,metal,fire,brown,night))} style={{objectPosition:metal&&other.id===1?"94%":"center"}} alt=""/><div><strong>{modelName(other.id)}</strong><p>{size(other)} · {other.heading}</p><p>{fire?"Vedeldad":"Elaggregat"} · <b>{money(cost(other,metal,fire))}</b></p></div></a>)}</div></div>
+ <div className="others"><h2>Fler modeller</h2><div>{models.filter(other=>other.id!==m.id).map(other=><a href={productUrl(other.id,metal,fire,brown)} key={other.id}><img loading="lazy" src={picture(cover(other,metal,fire,brown,night))} style={{objectPosition:metal&&other.id===1?"94%":"center"}} alt=""/><div><strong>{modelName(other.id)}</strong><p>{size(other)} · {other.heading}</p><p>{fire?"Vedeldad":"Elaggregat"}</p><ModelPrice m={other} metal={metal} fire={fire}/></div></a>)}</div></div>
  {tour&&<Tour start={m.id} startFire={fire} metal={metal} brown={brown} close={()=>openTour(false)} onSelect={(id,f)=>{if(id===m.id){select(metal,f);openTour(false)}else{window.location.assign(productUrl(id,metal,f,brown))}}}/>}
  {ask&&<Request m={m} brown={brown} counts={counts} metal={metal} fire={fire} close={()=>show(false)}/>}
- </main><Footer/><VisitPopup product/></>
+ </main><Footer/><VisitPopup product={m} onRequest={()=>show(true)}/></>
 }

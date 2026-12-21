@@ -18,8 +18,14 @@ export const models=[
 export type Model=typeof models[number]
 export const metalSupplement=4000
 export const woodSupplement=12500
+// Endast modellens grundpris rabatteras. Tilläggen har egna fasta priser.
+export const winterOffer=true
+export const winterDiscount=8
+export function saving(model:Model){
+ return winterOffer?Math.round(model.base*winterDiscount/100):0
+}
 export function cost(model:Model,metal:boolean,fire=false){
- return model.base+(metal?metalSupplement:0)+(fire?woodSupplement:0)
+ return model.base-saving(model)+(metal?metalSupplement:0)+(fire?woodSupplement:0)
 }
 export function size(model:Model){return model.width+" × "+model.depth+" m"}
 export function facade(metal:boolean,brown=false){
