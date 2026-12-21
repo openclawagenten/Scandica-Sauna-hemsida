@@ -1,5 +1,6 @@
 "use client"
-import {useRef,useState,type ReactNode} from "react"
+import {useEffect,useRef,useState,type ReactNode} from "react"
+import {openedInquiry} from "./measurement"
 import {Check} from "lucide-react"
 import {useNight} from "./lighting"
 import {Modal,Switcher,Colours,PhoneLink,Heating,SelectionPrice} from "./common"
@@ -17,6 +18,7 @@ export function Request({m,metal,fire,brown,counts,close,children}:{close:()=>vo
  const selection={m,metal,fire,extras}
  const custom=!!children&&!receipt
  const modalTop=useRef<HTMLDivElement>(null)
+ useEffect(openedInquiry,[])
  async function submit(e:React.FormEvent<HTMLFormElement>){
   e.preventDefault();if(status==="wait"||receipt)return
   const fields=Object.fromEntries(new FormData(e.currentTarget))

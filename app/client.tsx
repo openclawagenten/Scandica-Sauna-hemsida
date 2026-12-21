@@ -1,5 +1,6 @@
 import {createRoot,hydrateRoot} from "react-dom/client"
 import {Site} from "./site"
+import {measure} from "./measurement"
 
 const root=document.getElementById("site")!
 const path=root.dataset.path!
@@ -10,3 +11,4 @@ if(path.startsWith("/bastu/")&&/[?&](fasad|farg|varme)=/.test(window.location.se
 }else{
   hydrateRoot(root,content)
 }
+measure(path)

@@ -1,6 +1,7 @@
 import {POST} from "../app/api/butik/route"
 import {privatePage} from "../lib/shop-http"
 import {domain as site} from "../lib/public-site"
+import {registerEvent} from "./metrics"
 
 const aliases = new Set(["www."+site,"scandica-sauna.boendeiullared.workers.dev"])
 const privatePaths = new Set(["/administration","/offert","/angra"])
@@ -9,6 +10,7 @@ export default {
   async fetch(request:Request,env:Cloudflare.Env) {
     const url=new URL(request.url)
     const {pathname}=url
+    if(pathname.startsWith("/api/statistik/"))return registerEvent(request,url,env)
     if(pathname==="/api/butik"){
       return privatePage(request,await POST(request))
     }

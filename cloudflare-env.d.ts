@@ -1,6 +1,7 @@
 declare namespace Cloudflare {
   interface Env {
     DB: D1Database
+    STAT_LIMIT?: RateLimit
     ASSETS: Fetcher
     SAUNA_ADMIN_KEY?: string
     EMAIL?: SendEmail

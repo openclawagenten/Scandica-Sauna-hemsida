@@ -9,6 +9,7 @@ import {configuration,extrasTotal,validCounts} from "@/lib/options"
 import {cost,models,woodSupplement} from "@/lib/saunas"
 import {isOwner,login,logout} from "@/lib/access"
 import {localDate,total} from "@/lib/shop"
+import {getReport} from "@/worker/metrics"
 
 const email=z.string().trim().email().max(220).toLowerCase()
 const name=z.string().trim().min(2).max(90).regex(/^[^\n\r]+$/)
@@ -16,6 +17,7 @@ const amount=z.number().int().min(0).max(5000000)
 const secret=z.string().uuid()
 const schema=z.discriminatedUnion("action",[
  z.object({action:z.literal("session")}),
+ z.object({action:z.literal("stats"),days:z.union([z.literal(1),z.literal(7),z.literal(30)])}),
  z.object({action:z.literal("login"),key:z.string()}),
  z.object({action:z.literal("logout")}),
  z.object({action:z.literal("request"),name,email,key:secret,model:z.number().int().min(1).max(3),metal:z.boolean(),fire:z.boolean(),brown:z.boolean().default(false),counts:z.record(z.string(),z.number()).default({}),message:z.string().trim().max(1400),phone:z.string().trim().regex(/^[+0-9 ()-]{7,26}$/).refine(n=>n.replace(/\D/g,"").length>=7),zip:z.string().trim().regex(/^\d{3} ?\d{2}$/).transform(p=>p.replace(" ","")),website:z.literal("").optional()}),
@@ -47,8 +49,9 @@ export async function POST(req:Request){
   result.headers.set("Set-Cookie",session)
   return result
  }
- if(["inbox","quote","mailTest","mailRetry"].includes(input.action)&&!await isOwner(req.headers.get("cookie")))return error("Logga in som butiksägare för att fortsätta.",403)
+ if(["inbox","quote","mailTest","mailRetry","stats"].includes(input.action)&&!await isOwner(req.headers.get("cookie")))return error("Logga in som butiksägare för att fortsätta.",403)
  const db=getDb(),created=Date.now()
+ if(input.action==="stats")return json(await getReport(db.$client,input.days))
  const origin=new URL(req.url).origin
  async function sendAndRecord(item:MailItem){
    const report=await notify(origin,item)

@@ -129,6 +129,25 @@ try {
     }
   }
   await post({action: "inbox"}, 403)
+  await post({action:"stats",days:7},403)
+  const eventURL=publicSite+"/api/statistik/"
+  const eventHeaders={origin:publicSite,"x-scandica-stats":"1","sec-fetch-site":"same-origin"}
+  async function record(path,status,changes={}){
+    const r=await mf.dispatchFetch(eventURL+path,{method:"POST",headers:eventHeaders,...changes})
+    assert.equal(r.status,status,path)
+    assert.equal(await r.text(),"")
+    assert.match(r.headers.get("cache-control"),/no-store/)
+  }
+  const hit="bastu1/profil/visning"
+  await record(hit,405,{method:"GET"})
+  await record(hit,403,{headers:{...eventHeaders,origin:"https://other.invalid"}})
+  await record(hit,403,{headers:{...eventHeaders,"sec-fetch-site":"cross-site"}})
+  await record(hit,403,{body:"ignore"})
+  await record("administration/profil/visning",404)
+  await record(hit+"?x=1",404)
+  await record(hit,204)
+  await record(hit,204,{headers:{...eventHeaders,origin:"null"}})
+  await record("hem/boende/offert",204)
   const email = "testkund@example.test"
   const {id} = await post({
     action: "request", key: randomUUID(), model: 1, metal: false, fire: true,
@@ -138,6 +157,16 @@ try {
   assert.match(id, /^SS-[A-F0-9]{12}$/)
   await post({action: "login", key})
   assert.equal((await post({action: "session"})).authenticated, true)
+  await post({action:"stats",days:365},400)
+  for(const days of [1,7,30]){
+    const report=await post({action:"stats",days})
+    assert.equal(Date.parse(report.through)-Date.parse(report.from),(days-1)*86400000)
+    assert.deepEqual(report.rows,[
+      {page:"bastu1",source:"profil",event:"visning",n:2},
+      {page:"hem",source:"boende",event:"offert",n:1}
+    ])
+    assert.deepEqual(report.leads,[{model:1,n:1}])
+  }
   let {orders} = await post({action: "inbox"})
   // waitUntil uppdaterar status efter att kunden redan fått sin referens.
   for (let i = 0; i < 20 && orders[0]?.mailStatus === "sending"; i++) {

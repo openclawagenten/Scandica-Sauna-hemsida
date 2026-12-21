@@ -1,6 +1,7 @@
 "use client"
 import {useEffect,useState} from "react"
 import {TestMail,NoticeStatus} from "./alerts"
+import VisitorStats from "./visitor-stats"
 import {Mail,RefreshCw,Copy} from 'lucide-react'
 import type {Inquiry,withdrawals} from "@/db/schema"
 import {describe,localDate,priceLabels,receipt,saveReceipt,send,time,total} from '@/lib/shop'
@@ -75,6 +76,7 @@ export default function Inbox(){
  useEffect(()=>{load()},[])
  return <><div className="section-head"><h1>Förfrågningar och köp</h1><button className="pill outline" onClick={load}><RefreshCw size={17}/>Uppdatera</button></div>
  <p>Öppna en förfrågan för att skapa en offert. Du skickar själv e-postutkastet till kunden. Kontrollera inkorgen här för att följa köp och ångermeddelanden.</p>
+ <VisitorStats/>
  <TestMail/>
  {error?<p role="status">{error}</p>:<>
  {notices.length>0&&<div className="admin-notices"><h3>Inkomna ångermeddelanden</h3><p>Kontrollera kund och order innan du behandlar en retur.</p>{notices.map(n=><p key={n.id}>{time(n.created)} · {n.ref} · {n.name} · {n.email} · {n.id}</p>)}</div>}

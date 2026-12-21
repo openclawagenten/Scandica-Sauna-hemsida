@@ -6,6 +6,9 @@
   "compatibility_flags": ["nodejs_compat"],
   "workers_dev": true,
   "preview_urls": false,
+  "ratelimits": [
+    { "name": "STAT_LIMIT", "namespace_id": "684311", "simple": { "limit": 240, "period": 60 } }
+  ],
   "vars": {
     "SCANDICA_MAIL_FROM": "offert@scandicasauna.se"
   },
