@@ -8,6 +8,8 @@ import "./reviews.css"
 
 const reduceMotion = "(prefers-reduced-motion: reduce)"
 const pixelsPerSecond = 16
+const rating = (location: string) => /^(Hovås|Eskilstuna)/.test(location) ? 4.5 : 5
+const average = (reviews.reduce((sum, review) => sum + rating(review.location), 0) / reviews.length).toLocaleString("sv-SE", {minimumFractionDigits: 2, maximumFractionDigits: 2})
 const number = (n: number) => String(n).padStart(2, "0")
 
 export function Reviews() {
@@ -83,7 +85,7 @@ export function Reviews() {
     }}>
     <div className="review-head">
       <div>
-        <p className="kicker">{reviews.length} recensioner · 5,0 av 5</p>
+        <p className="kicker">{reviews.length} recensioner · {average}/5</p>
         <h2 id="review-title">Våra kunder <em>berättar.</em></h2>
       </div>
       <div className="review-actions">
@@ -103,8 +105,8 @@ export function Reviews() {
           <figure key={name} className="review" aria-label={`Recension ${i + 1} av ${reviews.length}`}>
             <figcaption>
               <div><strong>{name}</strong><span>{location}</span></div>
-              <span className="review-stars" role="img" aria-label="5 av 5 stjärnor">
-                {[1,2,3,4,5].map(n => <Star key={n} size={17} fill="currentColor" aria-hidden="true"/>)}
+              <span className="review-stars" role="img" aria-label={`${rating(location).toLocaleString("sv-SE")} av 5 stjärnor`}>
+                {[1,2,3,4,5].map(n => <span key={n} style={{position:"relative",display:"inline-flex"}} aria-hidden="true"><Star size={17} fill={n <= rating(location) ? "currentColor" : "none"}/>{n - rating(location) === 0.5 && <span style={{position:"absolute",inset:0,clipPath:"inset(0 50% 0 0)"}}><Star size={17} fill="currentColor"/></span>}</span>)}
               </span>
             </figcaption>
             <blockquote>”{text}”</blockquote>
