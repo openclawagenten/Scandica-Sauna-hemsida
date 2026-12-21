@@ -45,10 +45,10 @@ export function LightPair({day,dusk,alt,first=false,priority=false}:{
  },[day,dusk])
  const showDay=dayReady&&(!night||failedNight===dusk)
  return <span role="img" aria-label={alt} className="light-pair">
-  <img ref={evening} src={dusk} alt="" data-visible={!showDay} loading={first?"eager":"lazy"}
+  <img ref={evening} src={dusk} alt={alt} data-visible={!showDay} loading={first?"eager":"lazy"}
    fetchPriority={first&&night?"high":"auto"} onError={()=>fail(dusk)} onLoad={()=>fail("")}/>
   {dusk==="/bilder/ett-plat.webp"&&<img src="/bilder/ett-skylt.png" alt="" loading={first?"eager":"lazy"}/>}
-  <img ref={daylight} src={day} alt="" data-visible={showDay} className="daylight" loading={priority&&!night?"eager":"lazy"}
+  <img ref={daylight} src={day} alt={alt} data-visible={showDay} className="daylight" loading={priority&&!night?"eager":"lazy"}
    fetchPriority={priority&&!night?"high":"low"} onLoad={()=>ready(true)} onError={()=>ready(false)}/>
  </span>
 }

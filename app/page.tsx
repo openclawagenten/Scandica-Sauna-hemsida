@@ -6,6 +6,7 @@ import {Header,Footer,Switcher,Colours,Controls,Modal,Info,ModelPrice,useSwipe} 
 
 import {LightSwitch,LightPair,useNight} from "./lighting"
 import {Tour} from "./tour"
+import {guides} from "./guides"
 import {Climate} from "./climate"
 import {Reviews} from "./reviews"
 import {Visit} from "./visit"
@@ -28,7 +29,7 @@ function Hero({tour,active,select}:{tour:(id:number)=>void,active:number,select:
  <div className="hero-camera">{slides.map((slide,i)=>
   <div className={`hero-pic pic${i} ${active===i?"visible":""}`} key={i} aria-hidden={i!==active}>
    <LightPair dusk={heroPhoto(i,true)} day={heroPhoto(i,false)} first={i===0} priority={active===i}
-    alt={slide+(night?" i skymning":" i dagsljus")}/>
+    alt={modelName(models[i].id)+" – "+slide+(night?" i skymning":" i dagsljus")}/>
   </div>
  )}</div>
  <div className="shade"/>
@@ -56,7 +57,7 @@ function Collection({metal,setMetal,brown,setBrown}:{metal:boolean,setMetal:(val
  <div className={"model-photo"+(metal&&m.id===1?" panorama":"")}>
   <LightPair dusk={metal&&!brown?heroPhoto(m.id-1,true):picture(cover(m,metal,false,brown,true))}
    day={picture(cover(m,metal,false,brown,false))}
-   alt={m.heading+(night?" i kvällsljus, ":" i dagsljus, ")+(brown?"brunt":"svart")+(metal?" trä på fronten och falsad plåt":" trä runt om")}/>
+   alt={modelName(m.id)+" – "+m.short+(night?" i kvällsljus, ":" i dagsljus, ")+(brown?"brunt":"svart")+(metal?" trä på fronten och falsad plåt":" trä runt om")}/>
  </div>
  <div className="card-title"><h3>{modelName(m.id)}</h3></div>
  <p>{m.short}</p>
@@ -89,10 +90,10 @@ function Collection({metal,setMetal,brown,setBrown}:{metal:boolean,setMetal:(val
  </section>
 }
 const guide=(night:boolean)=>[
- {title:"Vilken storlek passar?",text:"Vill du kunna byta om under tak? Välj Bastu 1 med förrum. För fri utsikt på mindre yta har Bastu 2 en hel glasfront. Har du bara två meter på bredden ryms Bastu 3.",image:cover(models[0],false,false,false,night)},
- {title:"Träpanel eller falsad plåt?",text:"Granpanel runt om ger en sammanhållen träfasad. Väljer du plåt får sidorna och baksidan stående falsar, medan fronten behåller träets struktur. Välj mellan svart och brunt trä i båda utförandena.",image:cover(models[2],false,false,false,night)},
- {title:"El eller ved?",text:"Elaggregatet på 9 kW med Wi-Fi ingår. Vill du hellre elda med ved? På alla tre modeller kan du välja vedkamin med skorstenspaket för "+money(woodSupplement)+" extra.",image:"insida-1-ved"},
- {title:"Inför leverans",text:"Mät vägen fram till platsen. Berätta om smala passager, träd och höjdskillnader när du skickar din förfrågan. Vi går igenom underlag, transport och lyft med dig och tar med kostnaderna i offerten.",image:cover(models[1],true,false,false,night)}
+ {title:"Vilken storlek passar?",alt:"Bastu 1 med panoramafönster och separat förrum",text:"Vill du kunna byta om under tak? Välj Bastu 1 med förrum. För fri utsikt på mindre yta har Bastu 2 en hel glasfront. Har du bara två meter på bredden ryms Bastu 3.",image:cover(models[0],false,false,false,night)},
+ {title:"Träpanel eller falsad plåt?",alt:"Bastu 3 med liggande granpanel",text:"Granpanel runt om ger en sammanhållen träfasad. Väljer du plåt får sidorna och baksidan stående falsar, medan fronten behåller träets struktur. Välj mellan svart och brunt trä i båda utförandena.",image:cover(models[2],false,false,false,night)},
+ {title:"El eller ved?",alt:"Bastu 1 med vedkamin sedd från laven",text:"Elaggregatet på 9 kW med Wi-Fi ingår. Vill du hellre elda med ved? På alla tre modeller kan du välja vedkamin med skorstenspaket för "+money(woodSupplement)+" extra.",image:"insida-1-ved"},
+ {title:"Inför leverans",alt:"Bastu 2 med helglasad front och falsad plåt på sidan",text:"Mät vägen fram till platsen. Berätta om smala passager, träd och höjdskillnader när du skickar din förfrågan. Vi går igenom underlag, transport och lyft med dig och tar med kostnaderna i offerten.",image:cover(models[1],true,false,false,night)}
 ]
 function Guide({tour}:{tour:()=>void}){
  const [item,setItem]=useState(0),selected=Math.max(0,item),entries=guide(true),current=entries[selected]
@@ -102,12 +103,12 @@ function Guide({tour}:{tour:()=>void}){
  <div><p className="kicker">{modelName(1)}</p><h2>Utsikten från <em>laven.</em></h2>
  <button onClick={tour} className="pill light"><Maximize2 size={17}/>Utforska insidan</button></div></section>
  <section className="guide limit section" id="guide"><div className="guide-image">{current.image.startsWith("insida-")?
- <img loading="lazy" src={picture(current.image)} alt={current.title}/>:
- <LightPair dusk={picture(current.image)} day={picture(guide(false)[selected].image)} alt={current.title}/>}</div>
- <div className="guide-text"><p className="kicker">Bastuguiden</p><h2>Hitta rätt bastu.</h2>{entries.map((g,i)=><div key={i} className="guide-option"><button aria-expanded={item===i} onClick={()=>setItem(item===i?-1:i)}>{g.title}<ChevronDown size={20}/></button>{item===i&&<p>{g.text}</p>}</div>)}
+ <img loading="lazy" src={picture(current.image)} alt={current.alt}/>:
+ <LightPair dusk={picture(current.image)} day={picture(guide(false)[selected].image)} alt={current.alt}/>}</div>
+ <div className="guide-text"><p className="kicker">Bastuguiden</p><h2>Hitta rätt bastu.</h2>{entries.map((g,i)=><div key={i} className="guide-option"><button aria-expanded={item===i} aria-controls={"guide-"+i} onClick={()=>setItem(item===i?-1:i)}>{g.title}<ChevronDown size={20}/></button><p id={"guide-"+i} hidden={item!==i}>{g.text}</p></div>)}
  <a className="pill dark" href="#modeller">Välj modell</a></div></section>
  <section className="faq section" id="fragor"><div className="limit"><div><p className="kicker">Inför köpet</p><h2>Vanliga frågor</h2></div>
- <div>{questions.map(([q,a])=><Info title={q} key={q}><p>{a}</p></Info>)}</div></div></section>
+ <div>{questions.map(([q,a,topic])=><Info title={q} key={q}><p>{a}{topic&&<> <a className="text-link" href={guides[topic].path}>{guides[topic].link}</a>.</>}</p></Info>)}</div></div></section>
  </>
 }
 export default function Home(){

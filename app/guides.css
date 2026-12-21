@@ -1,0 +1,9 @@
+.buying-guide h1,.buying-guide h2{text-wrap:balance;hyphens:auto}
+.buying-guide h2{font-size:clamp(2rem,4vw,2.95rem);margin-top:22px}
+.buying-guide h1+p{font-size:1.15rem}
+.buying-guide img{aspect-ratio:16/9}
+.buying-guide ul{list-style:none;border-top:1px solid var(--line)}
+.buying-guide li{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;padding-block:22px;border-bottom:1px solid var(--line)}
+.buying-guide .winter-pair{font-size:1.38rem;gap:12px}
+.buying-guide .pill{align-self:flex-start;text-align:center}
+.buying-guide aside{margin-top:22px;padding-top:32px;border-top:1px solid var(--line);align-items:flex-start}

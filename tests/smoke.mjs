@@ -60,6 +60,20 @@ try {
       if (statement.trim()) await db.prepare(statement).run()
     }
   }
+  const publicSite="https://scandicasauna.se"
+  for(const alias of ["https://www.scandicasauna.se","http://scandicasauna.se","https://scandica-sauna.boendeiullared.workers.dev"]){
+    for (const path of ["/", "/bastu/scandica-sauna-3?fasad=plat&varme=ved", "/bastuguide/bastukub", "/sitemap.xml"]) {
+      const redirect=await mf.dispatchFetch(alias+path,{redirect:"manual"})
+      assert.equal(redirect.status,301,alias+path)
+      assert.equal(redirect.headers.get("location"),publicSite+path)
+    }
+  }
+  for(const path of ["/","/bastuguide/bastukub","/bastu/scandica-sauna-2?varme=ved"]){
+    const res=await mf.dispatchFetch(publicSite+path,{redirect:"manual"})
+    assert.equal(res.status,200,path)
+    assert.ok(res.headers.get("content-security-policy")?.includes("script-src 'self'"),path)
+    assert.ok((await res.text()).includes('rel="canonical" href="'+publicSite+path.split("?")[0]+'"'))
+  }
   for (const route of ["/", "/administration", "/offert", "/bastu/scandica-sauna-1", "/bastu/scandica-sauna-2", "/bastu/scandica-sauna-3"]) {
     const page = await mf.dispatchFetch(origin + route)
     assert.equal(page.status, 200, route)
