@@ -2,14 +2,14 @@
 import {guides} from "../app/guides"
 import {street} from "../app/visit"
 import type {routes} from "../app/site"
-import {call,cost,cover,gallery,mail,modelName,models,money,picture,productUrl,type Model} from "../lib/saunas"
+import {call,cost,cover,gallery,heroPhoto,mail,modelName,models,money,picture,productUrl,type Model} from "../lib/saunas"
 import {origin, brand, organizationId} from "../lib/public-site"
 
 const home = origin + "/"
 const imageUrl = (file:string) => origin + picture(file)
 const organization = {
   "@type":"Organization", "@id":organizationId, name:brand, url:home,
-  email:mail, telephone:call.slice(4), areaServed:"SE",
+  email:mail, telephone:call.slice(4), areaServed:"SE", logo:origin+"/favicon.svg",
   location:{
     "@type":"Place", name:"Visningsbastu i Ullared", url:home+"#visning",
     address:{"@type":"PostalAddress",streetAddress:street,postalCode:"311 60",addressLocality:"Ullared",addressCountry:"SE"}
@@ -22,6 +22,18 @@ const website = {
 type Route = typeof routes[number]
 type Entry = {url:string,images:string[]}
 
+// Ta med bilder som visas först efter val i konfiguratorn, utan att skapa
+// separata indexerbara sidor för varje kombination av val.
+function galleryImages(model:Model){
+  const images=new Set<string>()
+  for(const metal of [false,true])for(const fire of [false,true]){
+    for(const brown of [false,true])for(const night of [true,false]){
+      for(const shot of gallery(model,metal,fire,brown,night))images.add(imageUrl(shot.file))
+    }
+  }
+  return [...images]
+}
+
 function productDescription(m:Model){
   const prefix = m.id===1 ? "Isolerad utomhusbastu med eget förrum och två meter brett panoramafönster."
     : m.id===2 ? "Panoramabastu med helglasad front, sidoentré och två lavar i al på "+m.area+" m²."
@@ -31,7 +43,7 @@ function productDescription(m:Model){
 function content(path:string){
   const model = models.find(m=>productUrl(m.id)===path)
   if(model) {
-    const images = [...new Set(gallery(model,false).map(shot=>imageUrl(shot.file)))]
+    const images = galleryImages(model)
     return {model,description:productDescription(model),images,alt:modelName(model.id)+" – "+model.short}
   }
   const guide=Object.values(guides).find(g=>g.path===path)
@@ -43,7 +55,10 @@ function content(path:string){
   }
   if(!descriptions[path]) throw Error("Saknar sidbeskrivning för "+path)
   const images = path==="/"
-    ? ["ett-plat",...models.map(m=>cover(m,false)),"insida-1","ett-vinter"].map(imageUrl)
+    ? [...new Set([
+        ...models.flatMap((m,i)=>[origin+heroPhoto(i,true),origin+heroPhoto(i,false),imageUrl(cover(m,false)),imageUrl(cover(m,false,false,false,false))]),
+        ...["insida-1","insida-1-ved","portrait-1","ett-vinter"].map(imageUrl)
+      ])]
     : [imageUrl("ett-plat")]
   return {description:descriptions[path],images,alt:"Scandica Bastu 1 med förrum vid en insjö i skymning"}
 }
@@ -56,6 +71,7 @@ function schema(route:Route, data:ReturnType<typeof content>, url:string){
     "@type":route.path==="/"?"CollectionPage":"WebPage", "@id":url+"#webpage", url,
     name:route.title, description, inLanguage:"sv-SE", isPartOf:{"@id":website["@id"]},
     mainEntity:primary?{"@id":primary}:undefined,
+    primaryImageOfPage:primary?{"@type":"ImageObject",url:images[0]}:undefined,
     breadcrumb:(model||guide)?{"@id":url+"#breadcrumb"}:undefined
   }
   const graph:object[]=[organization,website,page]

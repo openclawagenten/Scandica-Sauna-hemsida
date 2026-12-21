@@ -1,7 +1,7 @@
 "use client"
 import {useState} from "react"
 import {Play,Plus,Columns2,Maximize2,ChevronDown,MapPin} from "lucide-react"
-import {models,modelName,shortModelName,cover,picture,money,size,questions,productUrl,saving,winterOffer,winterDiscount,woodSupplement} from "@/lib/saunas"
+import {models,modelName,shortModelName,cover,heroPhoto,picture,money,size,questions,productUrl,saving,winterOffer,winterDiscount,woodSupplement} from "@/lib/saunas"
 import {Header,Footer,Switcher,Colours,Controls,Modal,Info,ModelPrice,useSwipe} from "./common"
 
 import {LightSwitch,LightPair,useNight} from "./lighting"
@@ -15,10 +15,6 @@ import {HomeRequest} from "./inquiry"
 import {useChristmas} from "./christmas"
 
 const slides=["Bastu med förrum vid en insjö","Bastu med panoramafönster och sidoentré vid vattnet","Kompakt bastu med falsad plåt i en trädgård"]
-
-function heroPhoto(index:number,night:boolean){
- return picture(models[index].id===1&&night?"ett-plat":cover(models[index],true,false,false,night))
-}
 
 function Hero({tour,active,select}:{tour:(id:number)=>void,active:number,select:React.Dispatch<React.SetStateAction<number>>}){
  const move=(d:number)=>select(n=>(n+d+slides.length)%slides.length)

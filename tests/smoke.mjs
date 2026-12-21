@@ -61,6 +61,35 @@ try {
     }
   }
   const publicSite="https://scandicasauna.se"
+  const query="?fasad=plat&varme=ved&farg=brun&utm_source=bes%C3%B6k%20i%20Ullared&x=a%2Bb&x=c"
+  const variants=[
+    ...["/index","/index.html","/index/","/index/index","/index/index.html"].map(p=>[p,"/"]),
+    ...["/kopvillkor","/integritet","/bastuguide/bastukub","/bastu/scandica-sauna-3",
+        "/offert","/angra","/administration","/404"].flatMap(path=>
+      ["/",".html","/index","/index.html"].map(s=>[path+s,path])),
+    ["/%6Fffert/","/offert"],["/kopvillkor%2F","/kopvillkor"],
+    ["/bastu//scandica-sauna-1/","/bastu/scandica-sauna-1"],
+    ["/bilder//ett-plat.webp","/bilder/ett-plat.webp"]
+  ]
+  for(const [path,target] of variants){
+    for(const method of ["GET","HEAD"]){
+      const source=method==="GET"?publicSite:"http://www.scandicasauna.se"
+      const internal=["/administration","/offert","/angra"].includes(target)
+      const res=await mf.dispatchFetch(source+path+query,{method,redirect:"manual"})
+      assert.equal(res.status,301,method+" "+path)
+      assert.equal(res.headers.get("location"),(internal?source:publicSite)+target+query,path)
+      if(internal){
+        assert.match(res.headers.get("cache-control"),/no-store/)
+        assert.match(res.headers.get("x-robots-tag"),/noindex/)
+      }
+    }
+  }
+  for(const path of ["/404","/saknas/","/finns-inte.html","/api/saknas/"]){
+    const res=await mf.dispatchFetch(publicSite+path,{redirect:"manual"})
+    assert.equal(res.status,404,path)
+    assert.equal(res.headers.has("location"),false,path)
+    await res.text()
+  }
   for(const alias of ["https://www.scandicasauna.se","http://scandicasauna.se","https://scandica-sauna.boendeiullared.workers.dev"]){
     for (const path of ["/", "/bastu/scandica-sauna-3?fasad=plat&varme=ved", "/bastuguide/bastukub", "/sitemap.xml"]) {
       const redirect=await mf.dispatchFetch(alias+path,{redirect:"manual"})

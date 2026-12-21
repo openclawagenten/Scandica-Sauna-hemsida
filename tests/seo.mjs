@@ -4,7 +4,8 @@ import {readFileSync, statSync} from "node:fs"
 
 const origin = "https://scandicasauna.se"
 const products = [1, 2, 3].map(id => "/bastu/scandica-sauna-" + id)
-const guides = ["/bastuguide/bastukub", "/bastuguide/vedeldad-bastu-eller-el", "/bastuguide/pris-utomhusbastu"]
+const guides = ["/bastuguide/bastukub", "/bastuguide/vedeldad-bastu-eller-el", "/bastuguide/pris-utomhusbastu",
+  "/bastuguide/bastustuga-med-eller-utan-forrum", "/bastuguide/leverans-utomhusbastu"]
 const pages = ["/", ...products, ...guides, "/integritet", "/kopvillkor"]
 const excluded = ["/administration", "/angra", "/offert", "/404"]
 const read = path => readFileSync("dist" + path, "utf8")
@@ -51,14 +52,29 @@ for (const path of [...pages, ...excluded]) {
   const graph = [...html.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)]
     .flatMap(m => JSON.parse(m[1])["@graph"] ?? [])
   const entity = type => graph.find(node => [node["@type"]].flat().includes(type))
+  const entry = entries[links.indexOf(origin + path)]
+  const photos = [...entry.matchAll(/<image:loc>\s*([^<]+?)\s*<\/image:loc>/g)].map(m=>m[1])
+  assert.equal(photos.length,new Set(photos).size,"Dubbla bilder på "+path)
+  photos.forEach(image)
+  if (path === "/" || guides.includes(path) || products.includes(path)) {
+    assert.equal(photos[0],meta("og:image"),path)
+    assert.equal((entity("WebPage")??entity("CollectionPage")).primaryImageOfPage.url,photos[0],path)
+  }
+  if (guides.includes(path)) {
+    assert.ok(entity("Article") && entity("BreadcrumbList"),path)
+    assert.ok(["/index", ...products].some(p=>read(p+".html").includes('href="'+path+'"')),path)
+  }
   if (path === "/") {
     assert.ok(entity("WebSite") && entity("Organization"), path)
+    image(entity("Organization").logo)
+    for (const file of ["ett-plat","tva-plat-kvall","tre-plat-kvall","ett-plat-dag","tva-plat-dag","tre-plat-dag"]) {
+      assert.ok(photos.includes(origin+"/bilder/"+file+".webp"),file)
+    }
   }
   if (products.includes(path)) {
-    const entry = entries[links.indexOf(origin + path)]
-    const photos = [...entry.matchAll(/<image:loc>\s*([^<]+?)\s*<\/image:loc>/g)]
-    assert.ok(photos.length, "Saknar produktbilder i webbplatskartan för " + path)
-    for (const [, src] of photos) image(src)
+    for(const light of ["-dag.webp","-kvall.webp"]) {
+      assert.ok(photos.filter(src=>src.endsWith(light)).length>=8,"Saknar produktbilder för "+path+" "+light)
+    }
     assert.ok(entity("BreadcrumbList"), path)
     const product = entity("Product")
     assert.ok(product?.name && body.includes(product.name), path)

@@ -28,28 +28,32 @@ export function LightSwitch(){
  </button>
 }
 
-// Two fixed layers keep camera framing and loaded pixels across rapid reversals.
+// The Christmas scene observes the daylight element from the first frame.
+// Keep it in place without fetching a second photo until daylight is requested.
+const transparent="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
 export function LightPair({day,dusk,alt,first=false,priority=false}:{
  day:string,dusk:string,alt:string,first?:boolean,priority?:boolean
 }){
  const night=useNight()
- const [dayReady,ready]=useState(false)
+ const [dayReady,ready]=useState("")
  const [failedNight,fail]=useState("")
  const daylight=useRef<HTMLImageElement>(null)
  const evening=useRef<HTMLImageElement>(null)
+ const wantDay=!night||failedNight===dusk
+ const showDay=wantDay&&dayReady===day
+ const loadDay=wantDay||dayReady===day
  // An image served from cache may finish before React attaches the load handler.
  useEffect(()=>{
   const d=daylight.current,n=evening.current
-  if(d?.complete)ready(d.naturalWidth>0)
+  if(loadDay&&d?.complete)ready(d.naturalWidth?day:"")
   if(n?.complete)fail(n.naturalWidth?"":dusk)
- },[day,dusk])
- const showDay=dayReady&&(!night||failedNight===dusk)
+ },[day,dusk,loadDay])
  return <span role="img" aria-label={alt} className="light-pair">
   <img ref={evening} src={dusk} alt={alt} data-visible={!showDay} loading={first?"eager":"lazy"}
    fetchPriority={first&&night?"high":"auto"} onError={()=>fail(dusk)} onLoad={()=>fail("")}/>
   {dusk==="/bilder/ett-plat.webp"&&<img src="/bilder/ett-skylt.png" alt="" loading={first?"eager":"lazy"}/>}
-  <img ref={daylight} src={day} alt={alt} data-visible={showDay} className="daylight" loading={priority&&!night?"eager":"lazy"}
-   fetchPriority={priority&&!night?"high":"low"} onLoad={()=>ready(true)} onError={()=>ready(false)}/>
+  <img ref={daylight} src={loadDay?day:transparent} alt={loadDay?alt:""} data-visible={showDay} className="daylight" loading={priority&&wantDay?"eager":"lazy"}
+   fetchPriority={priority&&wantDay?"high":"low"} onLoad={()=>ready(loadDay?day:"")} onError={()=>ready("")}/>
  </span>
 }
 

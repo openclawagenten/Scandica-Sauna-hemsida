@@ -38,6 +38,10 @@ export function stove(model:Model,fire:boolean){
 export function cover(m:Model,metal:boolean,fire=false,brown=false,night=true){
  return (metal?m.metalCover:m.woodCover)+(brown?"-brun":"")+(fire?"-ved":"")+(night?"-kvall":"-dag")
 }
+export function heroPhoto(index:number,night:boolean){
+ const model=models[index]
+ return picture(model.id===1&&night?"ett-plat":cover(model,true,false,false,night))
+}
 export function inside(id:number,fire=false){
  return "insida-"+id+(fire?"-ved":"")
 }
@@ -84,7 +88,7 @@ export const questions=[
  ["Hur skiljer sig fasaderna åt?","Med träpanel får du liggande granpanel runt hela bastun. Väljer du falsad plåt kläs sidorna och baksidan med plåt med stående falsar. Fronten behåller sin träpanel. Du kan välja svart eller brunt trä till båda utförandena."],
  ["Kan jag välja ved i stället för el?","Ja. På alla tre modeller kan du byta elaggregatet mot en vedkamin med skorstenspaket för "+money(woodSupplement)+" extra. Välj Vedeldad på modellsidan så uppdateras priset direkt.","heat"],
  ["Hur förbereder jag platsen?","Mät både platsen där bastun ska stå och vägen dit. Bastun behöver ett plant, stabilt underlag. Vi går igenom stödpunkter, lossning och eventuellt kranlyft med dig innan du beställer. Kontrollera med din kommun vad som gäller för placeringen och en eventuell eldstad.","cube"],
- ["Vad kostar frakt och när får jag min bastu?","Det beror på modell, leveransort och hur nära platsen vi kan komma med transporten. Ange ditt postnummer och beskriv gärna infarten. Du får leveranstid, frakt och uppgifter om lossning i offerten innan du beställer."],
+ ["Vad kostar frakt och när får jag min bastu?","Det beror på modell, leveransort och hur nära platsen vi kan komma med transporten. Ange ditt postnummer och beskriv gärna infarten. Du får leveranstid, frakt och uppgifter om lossning i offerten innan du beställer.","delivery"],
  ["Vilket trä är bastun byggd av?","Stommen är av skandinavisk gran med reglar på 95 × 45 mm. Invändigt kläs bastun med 19 mm granpanel och golvet har 28 mm tjocka brädor."],
  ["Hur går köpet till?","Välj modell, fasad och värmekälla och skicka en kostnadsfri offertförfrågan. Vi går igenom leverans och tillval och skickar en personlig offert. Först när du godkänner pris och villkor och slutför beställningen i offerten blir köpet bindande."]
 ] as const

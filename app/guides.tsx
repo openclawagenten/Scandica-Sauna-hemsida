@@ -1,6 +1,6 @@
 import {Header, Footer, ModelPrice} from "./common"
 import {street} from "./visit"
-import {cover, cost, metalSupplement, modelName, models, money, picture, productUrl, woodSupplement} from "../lib/saunas"
+import {cover, cost, metalSupplement, modelName, models, money, picture, productUrl, size, woodSupplement} from "../lib/saunas"
 import "./guides.css"
 
 const [foyer, panorama, cube] = models
@@ -48,6 +48,44 @@ function PriceGuide(){
  </>
 }
 
+function FoyerGuide(){
+ return <>
+  <h2>Var lämnar du handduken i januari?</h2>
+  <p>Tänk dig vägen från huset till bastun en snöig kväll. Vid en altandörr kan det räcka med några steg i tofflor. Står bastun nere vid sjön behöver du kanske både skor och jacka. Då är det skönt att kunna sätta sig på en bänk och byta om under tak.</p>
+  <p>I <a className="text-link" href={productUrl(foyer.id)}>Scandica Bastu 1</a> öppnar du ytterdörren till förrummet. Därifrån går du genom en separat glasdörr in i bastun. Välj ”Kliv in i bastun” på produktsidan och sedan ”Se förrum” för att följa vägen ut från laven.</p>
+  <h2>Hur mycket mer plats tar förrummet?</h2>
+  <p>Bastu 1 och Bastu 2 har båda ett panoramafönster på 200 × 195 cm. För modellen med förrum behöver du ytterligare 90 cm på bredden och 30 cm på djupet.</p>
+  <ul>{[foyer,panorama].map(m=><li key={m.id}>
+   <a className="text-link" href={productUrl(m.id)}>{modelName(m.id)}</a>
+   <span>{size(m)} · {m.area} m²</span>
+  </li>)}</ul>
+  <p>Skillnaden i byggarea är 2,76 m². Det måttet gäller hela stugan. För att jämföra priser kan du utgå från samma fasad och värmekälla i <a className="text-link" href={guides.price.path}>prisguiden</a>.</p>
+  <h2>Vilken sida ska entrén ligga på?</h2>
+  <p>Ställ dig där du vill ha bastun med utsikten framför dig. Be någon gå den väg ni brukar ta från huset. Kommer personen från vänster eller höger? Prova att lägga förrummet på den sidan. Då kan gångvägen sluta vid dörren och du som sitter på laven får ha utsikten för dig själv.</p>
+  <p>Om du redan byter om i huset kan <a className="text-link" href={productUrl(panorama.id)}>Bastu 2 med entré på sidan</a> ge dig samma fönster på mindre yta. För en smal tomt där du behöver gå in framifrån finns <a className="text-link" href={productUrl(cube.id)}>Bastu 3 med glasdörr på framsidan</a>.</p>
+ </>
+}
+
+function DeliveryGuide(){
+ return <>
+  <h2>Mät upp bastun på marken</h2>
+  <p>Markera de fyra hörnen med pinnar. Markera också var dörren hamnar och gå från huset till entrén. Här är modellernas yttermått i ordningen bredd, djup och höjd.</p>
+  <ul>{models.map(m=><li key={m.id}>
+   <a className="text-link" href={productUrl(m.id)}>{modelName(m.id)}</a>
+   <span>{m.width} × {m.depth} × {m.height} m</span>
+  </li>)}</ul>
+  <p>Bastun behöver ett plant och stabilt underlag. Bastu 1 har sex stöd i trä under stugan. Bastu 2 och 3 har fyra. Be oss gå igenom var stöden sitter på just din modell innan du förbereder marken.</p>
+  <h2>Tre foton som hjälper oss att bedöma leveransen</h2>
+  <p><strong>Infarten från vägen.</strong> Få med hela infarten, även grindstolpar, murar och häckar. Mät bredden där passagen är som smalast.</p>
+  <p><strong>Vägen över tomten.</strong> Ta ett foto från platsen där du tror att lastbilen kan stanna. Uppskatta avståndet därifrån till mitten av markeringen. Visa gärna om det finns ledningar, grenar eller byggnader emellan.</p>
+  <p><strong>Platsen för bastun.</strong> Ta med omgivningen så att nivåskillnader, trappor och altankanter syns. Spara bilderna tills vi hörs om transport och eventuellt kranlyft.</p>
+  <h2>Vad ska jag skriva i offertförfrågan?</h2>
+  <p>Här är ett exempel som du kan anpassa till din tomt.</p>
+  <p>”Vi vill ha Bastu 2 med el. Infarten är 3,2 meter bred på det smalaste stället. Från uppfarten till bastuns mitt är det cirka 12 meter. Det står en häck emellan. Behöver vi kranbil och vad blir totalpriset med frakt och lossning?”</p>
+  <p>Ange även ditt postnummer. Då kan vi bedöma transporten och lämna besked om leveranstid i offerten. Läs gärna <a className="text-link" href="/kopvillkor">köpvillkoren</a> och se <a className="text-link" href={guides.price.path}>vilka kostnader som tillkommer utöver bastuns pris</a>.</p>
+ </>
+}
+
 export const guides = {
  cube: {
   path:"/bastuguide/bastukub", title:"Bastukub på 2 × 2 m – mått och placering",
@@ -69,6 +107,20 @@ export const guides = {
   intro:"Ska du köpa en utomhusbastu? Se priserna för tre modeller, räkna på tillval och ta reda på vilka kostnader som beror på din tomt.",
   image:cover(foyer,false,false,false,false), alt:"Scandica Bastu 1 med träpanel och förrum i dagsljus",
   Body:PriceGuide, action:"Välj modell och begär offert", href:"/#modeller"
+ },
+ foyer: {
+  path:"/bastuguide/bastustuga-med-eller-utan-forrum", title:"Bastustuga med eller utan förrum?",
+  link:"Jämför bastustugor med och utan förrum",
+  intro:"Två bastustugor har lika stora panoramafönster. Den ena har ett separat omklädningsrum. Se vilken som passar bäst på din tomt.",
+  image:"forrum", alt:"Förrummet i Scandica Bastu 1 med sittbänk och glasdörr till bastun",
+  Body:FoyerGuide, action:"Se Bastu 1 med förrum", href:productUrl(foyer.id)
+ },
+ delivery: {
+  path:"/bastuguide/leverans-utomhusbastu", title:"Så förbereder du tomten för en utomhusbastu",
+  link:"Checklista inför leverans av bastun",
+  intro:"Se alla tre modellernas yttermått, vad du behöver mäta på infarten och vilka uppgifter vi behöver för att räkna på frakt och lyft.",
+  image:cover(panorama,true,false,false,false), alt:"Scandica Bastu 2 med helglasad front och ingång på sidan",
+  Body:DeliveryGuide, action:"Välj modell och begär offert", href:"/#modeller"
  }
 }
 

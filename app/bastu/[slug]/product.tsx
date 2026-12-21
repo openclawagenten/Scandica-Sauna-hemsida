@@ -90,8 +90,12 @@ export default function Product({m,startMetal,startFire,startBrown}:{m:Model,sta
  <VisitActions/>
  <p className="intro small-intro">{m.text}</p><div className="info-pack"><Info title="Mått och specifikationer"><dl>{specs(m,metal,fire,brown).map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl></Info>
  <Info title="Det här ingår"><p>Isolerad bastu med {metal?"falsad plåt på sidor och baksida":"träpanel"}, härdat glas, två raka lavar med sittytor i al{m.id!==3?", två hörnlampor":""}, termometer, hygrometer och timglas. {!fire?"Harvia Cilindro 9 kW med Wi-Fi ingår. Bastustenar är tillval.":stove(m,fire)}</p><a href={guides.heat.path} className="text-link">{guides.heat.link}</a></Info>
- <Info title={m.id===1?"Förrummets placering":"Placering av bastun"}><p>{m.extra}</p>{m.id===3&&<a href={guides.cube.path} className="text-link">{guides.cube.link}</a>}</Info>
- <Info title="Leverans och installation"><p>Vi beräknar frakten utifrån ditt postnummer. Berätta hur långt det är från närmaste körbara väg till platsen. Markarbete, lyft och installation ligger utanför grundpriset. Vi bekräftar vad som ingår i leveransen före beställning.</p><a className="text-link" href="/kopvillkor">Läs köpvillkoren</a></Info></div>
+ <Info title={m.id===1?"Förrummets placering":"Placering av bastun"}><p>{m.extra}</p>{m.id===3?
+   <a href={guides.cube.path} className="text-link">{guides.cube.link}</a>:
+   <a href={guides.foyer.path} className="text-link">{guides.foyer.link}</a>}</Info>
+ <Info title="Leverans och installation"><p>Vi beräknar frakten utifrån ditt postnummer. Berätta hur långt det är från närmaste körbara väg till platsen. Markarbete, lyft och installation ligger utanför grundpriset. Vi bekräftar vad som ingår i leveransen före beställning.</p>
+ <p><a className="text-link" href={guides.delivery.path}>{guides.delivery.link}</a></p>
+ <a className="text-link" href="/kopvillkor">Läs köpvillkoren</a></Info></div>
  </div>
  </div>
  <div className="others"><h2>Fler modeller</h2><div>{models.filter(other=>other.id!==m.id).map(other=><a href={productUrl(other.id,metal,fire,brown)} key={other.id}><img loading="lazy" src={picture(cover(other,metal,fire,brown,night))} style={{objectPosition:metal&&other.id===1?"94%":"center"}} alt={modelName(other.id)+" – "+other.short}/><div><strong>{modelName(other.id)}</strong><p>{size(other)} · {other.heading}</p><p>{fire?"Vedeldad":"Elaggregat"}</p><ModelPrice m={other} metal={metal} fire={fire}/></div></a>)}</div></div>

@@ -1,5 +1,7 @@
 # Scandica-Sauna-hemsida
 
+[Scandica Sauna](https://scandicasauna.se/) · [Bastuguiden](https://scandicasauna.se/#guide) · [Webbplatskarta](https://scandicasauna.se/sitemap.xml)
+
 Webbplatsen körs på Cloudflare Workers med statiska sidor, bilder och ett separat API. Källkoden finns i det offentliga projektet [Scandica-Sauna-hemsida](https://github.com/openclawagenten/Scandica-Sauna-hemsida). Kunduppgifterna sparas i Cloudflare D1. Projektet innehåller inga inloggningsnycklar och ingen kopia av den gamla databasens innehåll.
 
 ## Första publiceringen från Mac
