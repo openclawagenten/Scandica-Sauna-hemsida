@@ -115,6 +115,7 @@ export function Reviews() {
       </div>
     </div>
     <p style={{marginTop: 24}}><a className="text-link" href="https://se.trustpilot.com/review/scandicasauna.se">Besök vår profil på Trustpilot</a></p>
+    <p><a className="text-link" href="https://docs.google.com/forms/d/e/1FAIpQLScViw3GsOjIpGGPJEOStPzt9X6ck_GMW4F0g4hto5N4Vxixnw/viewform?usp=publish-editor">Lämna kundfeedback (test)</a></p>
     <span className="review-status" aria-live={playing ? "off" : "polite"} aria-atomic="true">
       Recension {current + 1} av {reviews.length}. {reviews[current].name}, {reviews[current].location}.
     </span>
