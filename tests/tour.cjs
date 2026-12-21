@@ -76,6 +76,8 @@ async function testTour(engine,device,executablePath){
   for(const id of [2,3,1]){
    await tap(".model-view button:nth-child("+id+")")
    await wait(".visit.model-"+id)
+   assert.equal(await page.locator(".model-view button[aria-pressed=true]").textContent(),"Bastu "+id)
+   assert.equal(await page.locator(".visit-actions a").textContent(),"Visa Bastu "+id)
    assert.equal(await page.locator(".room-jump").count(),id===1?1:0)
   }
   await tap(".room-jump")

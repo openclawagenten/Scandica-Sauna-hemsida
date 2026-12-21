@@ -33,6 +33,7 @@ async function test(engine,device,executablePath){
   await tap(".collection .switcher button:nth-child(2)")
   assert.deepEqual(await amounts(locate(".model-card strong")),[123000,93000,83000])
   await tap(".header-quote")
+  assert.deepEqual(await locate(".quick-models strong").allTextContents(),["Bastu 1","Bastu 2","Bastu 3"])
   await page.clock.fastForward(15500)
   assert.equal(await locate(".visit-popup").count(),0)
   for(const [index,base] of [119000,89000,79000].entries()){
@@ -55,6 +56,7 @@ async function test(engine,device,executablePath){
   await tap(".visit-popup a")
   assert.equal(new URL(page.url()).hash,"#visning")
   await tap(".model-actions button")
+  assert.deepEqual(await locate(".comparison h3").allTextContents(),["Bastu 1","Bastu 2","Bastu 3"])
   assert.deepEqual(await amounts(locate(".comparison .compare-row strong")),[119000,89000,79000,123000,93000,83000])
   await tap(".comparison .close")
   await tap(".model-actions a")

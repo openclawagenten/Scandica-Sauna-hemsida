@@ -1,7 +1,8 @@
 export const phone="+46 70 638 86 22", call="tel:"+phone.replaceAll(" ",""), mail="info@scandica.se";
 export const picture=(file:string)=>"/bilder/"+file+".webp"
 export const money=(price:number)=>new Intl.NumberFormat("sv-SE").format(price)+" kr"
-export const modelName=(id:number)=>"SCANDICA SAUNA "+id
+export const shortModelName=(id:number)=>"Bastu "+id
+export const modelName=(id:number)=>"Scandica "+shortModelName(id)
 export const finishName=(metal:boolean)=>metal?"Falsad plåt":"Träpanel"
 export const heatName=(fire:boolean)=>fire?"Vedeldad":"Eluppvärmd"
 export const colourName=(brown:boolean)=>brown?"Brunt trä":"Svart trä"

@@ -5,7 +5,7 @@ import {useNight} from "./lighting"
 import {Modal,Switcher,Colours,PhoneLink,Heating,SelectionPrice} from "./common"
 import {Accessories} from "./accessories"
 import {configuration,extrasTotal,type Counts} from "@/lib/options"
-import {colourName,cost,cover,finishName,heatName,mail,modelName,models,money,picture,metalSupplement,woodSupplement,type Model} from "@/lib/saunas"
+import {colourName,cost,cover,finishName,heatName,mail,modelName,shortModelName,models,money,picture,metalSupplement,woodSupplement,type Model} from "@/lib/saunas"
 import {send} from "@/lib/shop"
 import "./inquiry.css"
 
@@ -69,7 +69,7 @@ export function HomeRequest({initial,close}:{initial:Pick<Selection,"m"|"metal"|
    {models.map(option=><button type="button" key={option.id} aria-pressed={option.id===m.id} onClick={()=>choose(option)}>
     <img alt="" src={picture(cover(option,metal,fire,brown,night))} style={{objectPosition:metal&&option.id===1?"94%":"center"}}/>
     {option.id===m.id&&<i><Check size={14}/></i>}
-    <strong>Sauna {option.id}</strong><small>{option.heading}</small>
+    <strong>{shortModelName(option.id)}</strong><small>{option.heading}</small>
    </button>)}
   </div>
   <div className="config quick-config">

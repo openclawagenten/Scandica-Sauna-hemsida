@@ -89,7 +89,7 @@ return <footer id="kontakt">
  <div className="contact-actions"><strong>Christer T-Juneborg, VD</strong><PhoneLink className="pill light"/><a href={"mailto:"+mail}><Mail size={18}/>{mail}</a></div>
  </div>
  <div className="foot-cols"><div><Brand/></div>
- <div><strong>Våra bastur</strong>{models.map(m=><a key={m.id} href={productUrl(m.id)}>Scandica Sauna {m.id}</a>)}</div>
+ <div><strong>Våra bastur</strong>{models.map(m=><a key={m.id} href={productUrl(m.id)}>{modelName(m.id)}</a>)}</div>
  <div><strong>Hjälp inför köpet</strong><a href="/#material">Material och isolering</a><a href="/#guide">Bastuguiden</a><a href="/#fragor">Vanliga frågor</a><a href="/kopvillkor">Köpvillkor och leverans</a></div>
  <div><strong>Kundservice</strong><a href="/#visning">Se bastun i Ullared</a><a href="/angra">Ångra köp</a><a href="/integritet">Integritet</a><a href={"mailto:"+mail}>Kontakta oss</a></div>
  </div>

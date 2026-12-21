@@ -47,7 +47,7 @@ export function Climate(){
   <div className="limit climate-layout">
    <div className="climate-lead"><p className="kicker">Material och isolering</p>
     <h2 id="climate-title">Byggd för <em>skandinaviska vintrar.</em></h2>
-    <p>Alla tre modeller har en stomme av skandinavisk gran, 100 mm stenull i väggar och tak samt 8 mm härdat glas i fönster och dörr. I Sauna 1 fungerar förrummet som en sluss. Det släpper in mindre kall luft när du går ut och in.</p>
+    <p>Alla tre modeller har en stomme av skandinavisk gran, 100 mm stenull i väggar och tak samt 8 mm härdat glas i fönster och dörr. I Bastu 1 fungerar förrummet som en sluss. Det släpper in mindre kall luft när du går ut och in.</p>
    </div>
    <div className="climate-photo">
     <div className="season" ref={scene} style={{"--split":split+"%"} as CSSProperties}>

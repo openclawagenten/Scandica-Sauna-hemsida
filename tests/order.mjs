@@ -125,7 +125,7 @@ for(const [model,base,steel] of [[1,119000,123000],[2,89000,93000],[3,79000,8300
  const [msg]=messages
  assert.deepEqual(msg.from,{name:"Scandica Sauna",email:sender})
  assert.equal(msg.to,recipient)
- assert.ok(msg.text.includes("SCANDICA SAUNA "+model))
+ assert.ok(msg.text.includes("Scandica Bastu "+model))
  assert.ok(msg.text.includes(money(expected)+" inkl. moms"))
  assert.equal(msg.text.includes(money(12500)+" för vedkamin med skorstenspaket"),fire)
  assert.ok(msg.text.includes("https://example.test/administration#"+one.id))
@@ -251,6 +251,7 @@ await call({...woodOrder,amount:woodOrder.amount-12500},409)
 const purchased=(await call(woodOrder)).offer
 assert(purchased.bought)
 assert.deepEqual(purchased.configuration,configured.configuration)
+assert.ok(receipt(purchased).includes("Scandica Bastu 3"))
 assert.ok(receipt(purchased).includes("Bastu med vedkamin "+money(95500)))
 assert.ok(receipt(purchased).includes(money(12500)+" för vedkamin med skorstenspaket"))
 assert.ok(receipt(purchased).includes("Totalt inklusive moms "+money(woodOrder.amount)))

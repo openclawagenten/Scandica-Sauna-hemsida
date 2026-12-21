@@ -2,7 +2,7 @@
 import {useCallback,useEffect,useRef,useState,type CSSProperties} from "react"
 import {Plus,ArrowRight,Flame,Zap} from "lucide-react"
 import {doubleOutlet} from "@/lib/options"
-import {models,picture,cover,productUrl,money,woodSupplement} from "@/lib/saunas"
+import {models,modelName,shortModelName,picture,cover,productUrl,money,woodSupplement} from "@/lib/saunas"
 import {Controls,Modal,useSwipe} from "./common"
 import {useNight} from "./lighting"
 import {Doorway} from "./doorway"
@@ -126,7 +126,7 @@ export function Tour({start,openingPhoto,startFire=false,metal=true,brown=false,
   return ()=>window.removeEventListener("keydown",key)
  },[move,phase,busy,crossing,settle])
  const sauna=roomFiles(false,id,fire)[format],entry=roomFiles(true,id,fire)[format]
- const alt="Utsikten från lavarna i Scandica Sauna "+id+" med "+(fire?"vedkamin":"elaggregat")+(id===1?". Genom den inre glasdörren syns ytterdörren i samma fasad som panoramafönstret, till höger om fönstret.":"")
+ const alt="Utsikten från lavarna i "+modelName(id)+" med "+(fire?"vedkamin":"elaggregat")+(id===1?". Genom den inre glasdörren syns ytterdörren i samma fasad som panoramafönstret, till höger om fönstret.":"")
  const jump=hall?"Till bastun":"Se förrum"
  const opening=phase==="opening"||phase==="entering"
  const starting=phase==="loading"||opening
@@ -154,7 +154,7 @@ export function Tour({start,openingPhoto,startFire=false,metal=true,brown=false,
     <div className="visit-head">
      <div className="visit-mark">Scandica Sauna <span>Visualisering</span></div>
      <div className="visit-options model-view" role="group" aria-label="Välj bastu">
-      {models.map(m=><button key={m.id} aria-pressed={id===m.id} onClick={()=>visit(m.id)}>Sauna {m.id}</button>)}
+      {models.map(m=><button key={m.id} aria-pressed={id===m.id} onClick={()=>visit(m.id)}>{shortModelName(m.id)}</button>)}
      </div>
      <div className="visit-options heating-view" role="group" aria-label="Välj värmekälla">
       <button aria-pressed={!fire} onClick={()=>{heat(false);setHall(false);choose(1)}}><Zap size={17}/>El</button>
@@ -167,14 +167,14 @@ export function Tour({start,openingPhoto,startFire=false,metal=true,brown=false,
     </div>
     <div className="visit-info">
      <div className="visit-text">
-      <p className="visit-meta">Sauna {id} &nbsp;·&nbsp; {hall?"Förrum":models[id-1].heading}<span> · Visualisering</span></p>
+      <p className="visit-meta">{shortModelName(id)} &nbsp;·&nbsp; {hall?"Förrum":models[id-1].heading}<span> · Visualisering</span></p>
       <div className="visit-descriptions" aria-live="polite" aria-atomic="true">
        {details.map((d,i)=><div key={i} aria-hidden={i!==detail}><h2>{d.name}</h2><p>{d.text}</p></div>)}
       </div>
      </div>
      <div className="visit-actions">
       <Controls step={move} label="detalj"/>
-      {onSelect?<button className="pill light" onClick={()=>onSelect(id,fire)}>Välj Sauna {id}</button>:<a className="pill light" href={productUrl(id,metal,fire,brown)}>Visa Sauna {id}</a>}
+      {onSelect?<button className="pill light" onClick={()=>onSelect(id,fire)}>Välj {shortModelName(id)}</button>:<a className="pill light" href={productUrl(id,metal,fire,brown)}>Visa {shortModelName(id)}</a>}
      </div>
     </div>
    </div>

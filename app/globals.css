@@ -92,6 +92,7 @@ h3{font-size:1.4rem}
 .model-photo{aspect-ratio:1.27}
 .model-photo img,.guide-image img{height:100%}
 .card-title{margin:26px 0 9px;gap:8px}
+.card-title h3,.config h1{text-transform:uppercase}
 .card-title h3{font-size:clamp(.97rem,1.37vw,1.55rem);letter-spacing:.045em;font-weight:600}
 .card-title span,.model-card p{color:var(--muted)}
 .model-bottom{border-top:1px solid var(--line);margin-top:22px;padding-top:18px;font-size:.96rem}

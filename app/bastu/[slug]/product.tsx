@@ -50,7 +50,7 @@ export default function Product({m,startMetal,startFire,startBrown}:{m:Model,sta
  const name=modelName(m.id),shots=gallery(m,metal,fire,brown,night)
  const select=(a:boolean,b:boolean,c=brown)=>{change(a);heat(b);tint(c);window.history.replaceState(window.history.state,"",productUrl(m.id,a,b,c))}
  return <><Header/><main id="innehall" className="product-main limit">
- <nav className="crumbs" aria-label="Brödsmulor"><a href="/">Hem</a><ChevronRight/><a href="/#modeller">Våra bastur</a><ChevronRight/><span>Scandica Sauna {m.id}</span></nav>
+ <nav className="crumbs" aria-label="Brödsmulor"><a href="/">Hem</a><ChevronRight/><a href="/#modeller">Våra bastur</a><ChevronRight/><span>{name}</span></nav>
  <div className="product-grid">
  <Gallery shots={shots} key={[m.id,metal,fire,brown].join("-")} name={name} onTour={()=>openTour(true)}/>
  <div className="config">
