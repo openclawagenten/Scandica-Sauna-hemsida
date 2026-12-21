@@ -1,7 +1,7 @@
 /* Ge glasdörren plats i utsnittet medan nissen hälsar på. */
-.hero[data-jul] .pic0{--focus:44% center}
+.hero[data-jul] .pic0{--focus:var(--tracking,100%) center;--door:44%;--seat:56%}
 .julscen{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-.julscen canvas{display:block;width:100%;mask-image:linear-gradient(to bottom,#000 87%,transparent)}
+.julscen canvas{display:block;width:100%;mask-image:linear-gradient(to bottom,#000 92%,transparent)}
 .julhalsning{
  --bubble:clamp(235px,21vw,318px);
  position:absolute;width:var(--bubble);left:min(var(--greeting-x),100% - var(--bubble) - var(--gap,12px));
@@ -23,14 +23,14 @@ body:has(.visit-tab) .julhalsning{--gap:44px}
  .julknapp{margin-left:-9px}
 }
 @media(min-width:741px) and (max-aspect-ratio:4/3){
- .hero[data-jul] .pic0{--focus:36% center}
+ .hero[data-jul] .pic0{--door:36%;--seat:56%}
 }
 @media(min-width:741px) and (max-width:980px) and (min-aspect-ratio:4/5){
- .julhalsning{margin-top:-5.5svh}
+ .julhalsning{margin-top:-7svh}
 }
 @media(max-width:740px),(max-aspect-ratio:4/5){
  body:has(.visit-tab) .julhalsning{--gap:min(7vw,32px)}
- .hero[data-jul] .pic0{--focus:62.5% center}
+ .hero[data-jul] .pic0{--door:62.5%;--seat:80%}
  .hero .julknapp{position:absolute;left:83px;top:calc(var(--bar) + 12px);height:39px;width:39px}
  .julhalsning{--bubble:clamp(183px,52vw,232px);padding:10px 6px;font-size:.85rem;border-radius:16px}
  .julhalsning span{font-size:clamp(1.19rem,5.25vw,1.5rem)}

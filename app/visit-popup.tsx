@@ -24,7 +24,8 @@ export function VisitPopup({product,onRequest}:PopupProps){
   remember(String(start))
   let timer:number
   function show(){
-   if(document.hidden||document.body.matches(".modal-open,.nav-open")||document.querySelector("dialog[open],.dropdown,input:not([type=range]):focus,textarea:focus,select:focus")){
+   const greeting=Date.now()-start<27000&&document.querySelector(".julscen canvas[data-visit]")
+   if(greeting||document.hidden||document.body.matches(".modal-open,.nav-open")||document.querySelector("dialog[open],.dropdown,input:not([type=range]):focus,textarea:focus,select:focus")){
     timer=window.setTimeout(show,600)
     return
    }
