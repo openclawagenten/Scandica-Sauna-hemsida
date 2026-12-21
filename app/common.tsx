@@ -107,7 +107,7 @@ return <footer id="kontakt">
  <div><strong>Hjälp inför köpet</strong><a href="/#material">Material och isolering</a><a href="/#guide">Bastuguiden</a><a href="/#fragor">Vanliga frågor</a><a href="/kopvillkor">Köpvillkor och leverans</a></div>
  <div><strong>Kundservice</strong><a href="/#visning">Se bastun i Ullared</a><a href="/angra">Ångra köp</a><a href="/integritet">Integritet</a><a href={"mailto:"+mail}>Kontakta oss</a></div>
  </div>
- <div className="footnote">© Scandica Sauna · <a className="text-link" href="https://se.trustpilot.com/review/scandicasauna.se">Trustpilot</a>a></div>
+ <div className="footnote">© Scandica Sauna · <a className="text-link" href="https://se.trustpilot.com/review/scandicasauna.se">Trustpilot</a></div>
  </div>
 </footer>
 }
