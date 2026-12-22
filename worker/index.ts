@@ -2,6 +2,7 @@ import {POST} from "../app/api/butik/route"
 import {privatePage} from "../lib/shop-http"
 import {domain as site} from "../lib/public-site"
 import {registerEvent} from "./metrics"
+import {reviewPage} from "./review-page"
 
 const aliases = new Set(["www."+site,"scandica-sauna.boendeiullared.workers.dev"])
 const privatePaths = new Set(["/administration","/offert","/angra"])
@@ -18,6 +19,8 @@ export default {
       return Response.json({error:"Sidans adress är fel."},{status:404,headers:{"Cache-Control":"no-store"}})
     }
     if(request.method!=="GET"&&request.method!=="HEAD")return env.ASSETS.fetch(request)
+
+    if(pathname==="/skriv-recension")return reviewPage(request.method)
 
     // Låt Assets avgöra om sidan finns. En okänd sökväg ska förbli ett 404-svar.
     const asset=await env.ASSETS.fetch(request)

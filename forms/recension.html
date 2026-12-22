@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scandica Sauna – Lämna ett omdöme</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="bg-white text-[#1A1A1A] antialiased selection:bg-blue-100 selection:text-[#1A1A1A]" style="font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;">
+
+  <!-- Huvudcontainer för recensionssidan -->
+  <main class="min-h-screen flex flex-col justify-between py-6 px-4 sm:py-10">
+    <div class="max-w-[460px] w-full mx-auto my-auto">
+      <div class="p-2 sm:p-4">
+
+        <!-- STARTVY: företag, stjärnor och "Gå vidare" -->
+        <div id="startView" class="space-y-6">
+          <!-- 1. Toppkort med företagsikon, namn och webbadress -->
+          <div class="flex items-center gap-4 p-4 bg-[#F5F5F0] rounded-[14px]">
+            <div class="w-14 h-14 rounded-xl bg-white border border-black/10 flex items-center justify-center shrink-0 overflow-hidden shadow-2xs">
+              <div class="w-11 h-11 rounded-md bg-gradient-to-b from-[#111312] via-[#2B302E] to-[#0B0C0B] flex flex-col items-center justify-center text-white">
+                <span class="text-[11px] font-bold tracking-widest">SS</span>
+                <span class="w-6 h-[1.5px] bg-white/60 mt-0.5"></span>
+              </div>
+            </div>
+            <div class="min-w-0">
+              <h1 class="font-semibold text-[18px] leading-snug tracking-tight text-[#1A1A1A]">
+                Scandica Sauna
+              </h1>
+              <p class="text-[15px] opacity-80 leading-snug text-[#1A1A1A]">
+                www.scandicasauna.se
+              </p>
+            </div>
+          </div>
+
+          <div id="starsContainer" class="flex items-center justify-center gap-[4px]" role="radiogroup" aria-label="Betyg från 1 till 5 stjärnor"></div>
+
+          <button type="button" id="continueBtn" class="hidden w-full font-semibold text-[15px] bg-[#2051C8] hover:bg-[#183FA0] text-white rounded-full py-3.5 px-6 transition-colors cursor-pointer">
+            Gå vidare
+          </button>
+        </div>
+
+        <!-- POPUP med formuläret (1–3 stjärnor) -->
+        <div id="formModalOverlay" class="fixed inset-0 bg-black/50 z-40 hidden flex items-end sm:items-center justify-center">
+          <div role="dialog" aria-modal="true" aria-label="Lämna ett omdöme" class="w-full max-w-[460px] max-h-[92vh] flex flex-col bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl">
+            <div class="flex justify-end px-4 pt-4">
+              <button type="button" id="closeFormBtn" aria-label="Stäng" class="w-9 h-9 rounded-full border border-stone-300 flex items-center justify-center text-xl leading-none hover:bg-stone-100 cursor-pointer">&times;</button>
+            </div>
+            <div class="overflow-y-auto px-6 pb-6 pt-2">
+
+        <!-- FORMULÄR -->
+        <form id="scandicaReviewForm" novalidate class="space-y-6">
+
+          <!-- 2. Låsta stjärnor (visar valt betyg, går inte att ändra) -->
+          <div id="lockedStars" class="inline-flex items-center gap-[4px]" role="img"></div>
+
+          <!-- 3. Fritextfält: "Berätta lite mer om din upplevelse" -->
+          <div>
+            <div class="mb-2.5">
+              <label for="reviewCommentInput" class="font-semibold tracking-tight text-[16px] text-[#1A1A1A]">
+                Berätta lite mer om din upplevelse
+              </label>
+            </div>
+
+            <textarea
+              id="reviewCommentInput"
+              name="comment"
+              rows="6"
+              placeholder="Vad var det som gjorde att du hade en bra upplevelse? Vad är det företaget gör som är bra? Tänk på att ge ärlig och konstruktiv feedback."
+              class="w-full text-[15px] leading-relaxed bg-transparent border-[1.5px] border-[#8E8E93] focus:border-[#1A1A1A] rounded-[8px] px-4 py-3.5 text-[#1A1A1A] placeholder:text-[#8E8E93] focus:outline-none resize-y transition-colors"
+            ></textarea>
+
+            <!-- "Andra nämner"-box med statiska etiketter -->
+            <div class="mt-3 p-3.5 bg-[#F5F5F0] rounded-[12px]">
+              <span class="block text-[12px] opacity-75 mb-2">Andra nämner</span>
+              <div class="flex flex-wrap gap-2">
+                <span class="px-3 py-1.5 text-[13px] font-medium bg-white border border-black/15 rounded-md select-none">
+                  Beställning
+                </span>
+                <span class="px-3 py-1.5 text-[13px] font-medium bg-white border border-black/15 rounded-md select-none">
+                  Produkt
+                </span>
+                <span class="px-3 py-1.5 text-[13px] font-medium bg-white border border-black/15 rounded-md select-none">
+                  Leveranstjänst
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. "Ge ditt omdöme en rubrik" -->
+          <div>
+            <label for="reviewHeadlineInput" class="block font-semibold tracking-tight text-[16px] mb-2 text-[#1A1A1A]">
+              Ge ditt omdöme en rubrik
+            </label>
+            <input
+              type="text"
+              id="reviewHeadlineInput"
+              name="headline"
+              placeholder="Vad vill du framhäva i din rubrik?"
+              class="w-full text-[15px] bg-transparent border border-[#C7C7C7] focus:border-[#1A1A1A] rounded-[10px] px-4 py-3 text-[#1A1A1A] placeholder:text-[#767676] focus:outline-none transition-colors"
+            />
+          </div>
+
+          <!-- 5. "Datum för upplevelse" -->
+          <div>
+            <label for="reviewDateInput" class="inline-flex items-center gap-1.5 font-semibold tracking-tight text-[16px] mb-2 text-[#1A1A1A]">
+              <span>Datum för upplevelse</span>
+              <span title="Ange ungefärligt datum för ditt köp eller din kontakt med oss" class="inline-flex items-center justify-center w-4 h-4 rounded-full border border-current text-[11px] opacity-75">i</span>
+            </label>
+            <input
+              type="date"
+              id="reviewDateInput"
+              name="experienceDate"
+              class="w-full text-[15px] bg-transparent border border-[#C7C7C7] focus:border-[#1A1A1A] rounded-[10px] px-4 py-3 text-[#1A1A1A] focus:outline-none transition-colors"
+            />
+          </div>
+
+          <!-- 6. Informationsruta med blå sköldikon -->
+          <div class="flex items-start gap-3.5 p-4 bg-[#F5F5F0] border border-[#E2E2DA] rounded-[14px]">
+            <div class="shrink-0 mt-0.5">
+              <svg class="w-7 h-7" viewBox="0 0 28 32" fill="none" aria-hidden="true">
+                <path d="M14 1.5L25.5 6.2V15.4C25.5 22.6 20.6 28.9 14 30.8C7.4 28.9 2.5 22.6 2.5 15.4V6.2L14 1.5Z" fill="#6D97F2" stroke="#2D5BD1" stroke-width="1.5"/>
+                <path d="M14 8.5L15.7 13.1H20.6L16.6 16L18.1 20.6L14 17.8L9.9 20.6L11.4 16L7.4 13.1H12.3L14 8.5Z" fill="#1A1A1A"/>
+              </svg>
+            </div>
+            <p class="text-[14px] leading-relaxed text-[#1A1A1A]">
+              Vi tillåter inte betalningar eller förmåner i utbyte mot ett omdöme.
+              <button type="button" id="openIncentivesModalBtn" class="underline underline-offset-2 font-medium text-[#2051C8] cursor-pointer">
+                Läs mer om incitament.
+              </button>
+            </p>
+          </div>
+
+          <!-- 7. Obligatorisk kryssruta för äkta upplevelse -->
+          <div>
+            <label class="flex items-start gap-3.5 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                id="genuineCheckbox"
+                name="genuineExperience"
+                style="border: 1.5px solid #C7C7C7;"
+                class="appearance-none mt-0.5 w-5 h-5 rounded bg-[#F2F2F2] checked:bg-[#2051C8] checked:border-[#2051C8] checked:bg-[url('data:image/svg+xml;utf8,<svg%20viewBox=%220%200%2016%2016%22%20fill=%22none%22%20xmlns=%22http://www.w3.org/2000/svg%22><path%20d=%22M3.5%208.5L6.5%2011.5L12.5%204.5%22%20stroke=%22white%22%20stroke-width=%222%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22/></svg>')] bg-center bg-no-repeat shrink-0 cursor-pointer transition-all"
+              />
+              <span class="text-[14px] leading-relaxed text-[#1A1A1A]">
+                Genom att skicka in detta omdöme bekräftar du att det är baserat på en äkta upplevelse och att du inte har tagit emot några incitament för att skriva det.
+              </span>
+            </label>
+            <p id="genuineErrorText" class="mt-1.5 text-xs font-medium text-red-600 hidden">
+              * Du måste godkänna
+            </p>
+          </div>
+
+          <!-- 8. Integritetstext -->
+          <p class="text-[13px] leading-relaxed opacity-75 text-[#1A1A1A]">
+            Den här webbplatsen skyddas av säkerhetskontroller. Vi samlar in enhets- och interaktionssignaler i säkerhetssyfte (utan att spara din e-postadress automatiskt), vilket beskrivs i vår Sekretesspolicy.
+          </p>
+
+          <!-- Skicka-knapp -->
+          <div class="pt-1">
+            <button
+              type="button"
+              id="submitReviewBtn"
+              class="w-full font-semibold text-[15px] bg-[#2051C8] hover:bg-[#183FA0] text-white rounded-full py-3.5 px-6 transition-colors duration-150 active:scale-[0.99] cursor-pointer inline-flex items-center justify-center"
+            >
+              Skicka in omdöme
+            </button>
+          </div>
+        </form>
+
+        <!-- TACKMEDDELANDE (visas när omdömet har skickats) -->
+        <div id="reviewThankYouView" class="hidden py-8 text-center sm:text-left">
+          <div class="w-12 h-12 rounded-full inline-flex items-center justify-center mb-4 bg-[#04B77B]/15 text-[#04B77B]">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
+            </svg>
+          </div>
+          <h2 class="text-xl font-semibold text-[#1A1A1A]">
+            Tack för ditt omdöme!
+          </h2>
+          <p class="mt-2 text-sm opacity-80 leading-relaxed text-[#1A1A1A]">
+            Vi uppskattar att du tog dig tid att dela dina synpunkter direkt med oss på Scandica Sauna.
+          </p>
+          <p class="mt-3 text-sm leading-relaxed">
+            Nu skickas du till Trustpilot, där du kan publicera ditt omdöme.
+          </p>
+        </div>
+
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Diskret sidfot -->
+    <footer class="max-w-[460px] w-full mx-auto text-center text-xs opacity-60 mt-8 text-[#1A1A1A]">
+      Ingen e-postadress samlas in automatiskt &bull; Scandica Sauna
+    </footer>
+  </main>
+
+  <!-- Modal / Bottom sheet för "Läs mer om incitament." -->
+  <div id="incentivesModalOverlay" class="fixed inset-0 bg-black/50 z-50 hidden flex items-end sm:items-center justify-center transition-opacity">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="incentivesModalTitle"
+      class="w-full max-w-[460px] bg-white text-[#1A1A1A] rounded-t-2xl sm:rounded-2xl shadow-2xl overflow-hidden"
+    >
+      <div class="flex items-center justify-between px-6 py-4 border-b border-stone-200">
+        <h3 id="incentivesModalTitle" class="text-[18px] font-semibold tracking-tight">
+          Review incentives
+        </h3>
+        <button
+          type="button"
+          id="closeIncentivesModalBtn"
+          aria-label="Stäng"
+          class="w-9 h-9 rounded-full border border-stone-300 flex items-center justify-center text-stone-700 hover:bg-stone-100 transition cursor-pointer"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+      <div class="px-6 py-5 space-y-4 text-[15px] leading-relaxed text-[#1A1A1A]">
+        <p>
+          Företag erbjuder ibland incitament som rabatter, återbetalningar, gratisprylar, kampanjkoder, utlottningar eller andra förmåner i utbyte mot att man lämnar ett omdöme. Incitament kan få någon att skriva ett omdöme som är mer positivt än vad personen faktiskt har upplevt. Därför tillåter vi inte incitament.
+        </p>
+        <p>
+          Om du har erbjudits ett incitament kan du rapportera företaget.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      // Klistra in din Google Apps Script Web App URL här för att spara svaren i Google Kalkylark
+      const GOOGLE_SCRIPT_WEB_APP_URL = '';
+
+      const TRUSTPILOT_URL = 'https://se.trustpilot.com/review/scandicasauna.se';
+
+      const STAR_COLORS = {
+        1: '#FF3A24',
+        2: '#FF8724',
+        3: '#FFCE03',
+        4: '#75CF13',
+        5: '#04B77B'
+      };
+      const STAR_INACTIVE_COLOR = '#DCDCE6';
+
+      let selectedRating = 0;
+      let hoveredRating = 0;
+
+      const starsContainer = document.getElementById('starsContainer');
+      const continueBtn = document.getElementById('continueBtn');
+      const formModal = document.getElementById('formModalOverlay');
+      const lockedStars = document.getElementById('lockedStars');
+      const genuineCheckbox = document.getElementById('genuineCheckbox');
+      const genuineErrorText = document.getElementById('genuineErrorText');
+      const submitBtn = document.getElementById('submitReviewBtn');
+      const formEl = document.getElementById('scandicaReviewForm');
+      const thankYouView = document.getElementById('reviewThankYouView');
+
+      // Skapar de 5 stjärnplattorna
+      function initStars() {
+        if (!starsContainer) return;
+        starsContainer.innerHTML = '';
+
+        for (let i = 1; i <= 5; i++) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.starValue = String(i);
+          btn.setAttribute('role', 'radio');
+          btn.setAttribute('aria-label', `${i} av 5 stjärnor`);
+          btn.setAttribute('aria-checked', 'false');
+          btn.className = 'star-tile w-[46px] h-[46px] flex items-center justify-center transition-colors duration-100 cursor-pointer focus:outline-none';
+          btn.style.backgroundColor = STAR_INACTIVE_COLOR;
+
+          btn.innerHTML = `
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 2L14.85 9.1H22.5L16.35 13.6L12 16.75L5.65 21.4L8.05 14.05L1.9 9.55H9.55L12 2ZM12.35 17.35L16.75 15.95L18.55 21.4L12.35 17.35Z" fill="#FFFFFF"/>
+            </svg>
+          `;
+
+          btn.addEventListener('mouseenter', () => {
+            hoveredRating = i;
+            updateStars();
+          });
+
+          btn.addEventListener('click', () => {
+            selectedRating = i;
+            hoveredRating = 0;
+            continueBtn.classList.remove('hidden');
+            updateStars();
+          });
+
+          starsContainer.appendChild(btn);
+        }
+
+        starsContainer.addEventListener('mouseleave', () => {
+          hoveredRating = 0;
+          updateStars();
+        });
+      }
+
+      function updateStars() {
+        const activeScore = hoveredRating || selectedRating;
+        const activeColor = STAR_COLORS[activeScore] || STAR_INACTIVE_COLOR;
+        const buttons = starsContainer.querySelectorAll('.star-tile');
+
+        buttons.forEach((btn) => {
+          const val = Number(btn.dataset.starValue);
+          const isLit = activeScore > 0 && val <= activeScore;
+          btn.style.backgroundColor = isLit ? activeColor : STAR_INACTIVE_COLOR;
+          btn.setAttribute('aria-checked', String(val === selectedRating));
+        });
+      }
+
+      // Öppnar Trustpilot i ny flik. Blockeras den används samma flik.
+      function goToTrustpilot() {
+        const tab = window.open(TRUSTPILOT_URL, '_blank');
+        if (tab) {
+          tab.opener = null;
+        } else {
+          window.location.href = TRUSTPILOT_URL;
+        }
+      }
+
+      // Ritar de låsta stjärnorna: valda i färg, resten grå
+      function renderLockedStars() {
+        lockedStars.innerHTML = '';
+        lockedStars.setAttribute('aria-label', `Valt betyg: ${selectedRating} av 5 stjärnor`);
+        starsContainer.querySelectorAll('.star-tile').forEach((tile, index) => {
+          const copy = document.createElement('span');
+          copy.className = 'w-[46px] h-[46px] flex items-center justify-center';
+          copy.style.backgroundColor = index < selectedRating ? STAR_COLORS[selectedRating] : STAR_INACTIVE_COLOR;
+          copy.innerHTML = tile.innerHTML;
+          lockedStars.appendChild(copy);
+        });
+      }
+
+      function openForm() {
+        hoveredRating = 0;
+        updateStars();
+        renderLockedStars();
+        formModal.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeForm() {
+        formModal.classList.add('hidden');
+        document.body.style.overflow = '';
+      }
+
+      continueBtn.addEventListener('click', () => {
+        if (selectedRating >= 1) openForm();
+      });
+
+      document.getElementById('closeFormBtn').addEventListener('click', closeForm);
+      formModal.addEventListener('click', (e) => {
+        if (e.target === formModal) closeForm();
+      });
+      document.getElementById('trustpilotLink').href = TRUSTPILOT_URL;
+
+      function setGenuineError(showError) {
+        if (!genuineCheckbox || !genuineErrorText) return;
+        if (showError) {
+          genuineCheckbox.style.border = '1.5px solid #DC2626';
+          genuineCheckbox.style.boxShadow = '0 0 0 2px rgba(220, 38, 38, 0.25)';
+          genuineErrorText.classList.remove('hidden');
+        } else {
+          genuineCheckbox.style.border = genuineCheckbox.checked ? '1.5px solid #2051C8' : '1.5px solid #C7C7C7';
+          genuineCheckbox.style.boxShadow = 'none';
+          genuineErrorText.classList.add('hidden');
+        }
+      }
+
+      genuineCheckbox?.addEventListener('change', () => {
+        if (genuineCheckbox.checked) {
+          setGenuineError(false);
+        }
+      });
+
+      // Modal för "Läs mer om incitament."
+      const incentivesOverlay = document.getElementById('incentivesModalOverlay');
+      document.getElementById('openIncentivesModalBtn')?.addEventListener('click', () => {
+        incentivesOverlay?.classList.remove('hidden');
+      });
+      document.getElementById('closeIncentivesModalBtn')?.addEventListener('click', () => {
+        incentivesOverlay?.classList.add('hidden');
+      });
+      incentivesOverlay?.addEventListener('click', (e) => {
+        if (e.target === incentivesOverlay) {
+          incentivesOverlay.classList.add('hidden');
+        }
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && incentivesOverlay && !incentivesOverlay.classList.contains('hidden')) {
+          incentivesOverlay.classList.add('hidden');
+        } else if (e.key === 'Escape' && !formModal.classList.contains('hidden')) {
+          closeForm();
+        }
+      });
+
+      // Validering & inskickning
+      async function handleSubmit() {
+        const hasGenuine = Boolean(genuineCheckbox && genuineCheckbox.checked);
+
+        if (!hasGenuine) {
+          setGenuineError(true);
+        } else {
+          setGenuineError(false);
+        }
+
+        if (!hasGenuine) {
+          genuineCheckbox?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          return;
+        }
+
+        const headline = (document.getElementById('reviewHeadlineInput')?.value || '').trim();
+        const comment = (document.getElementById('reviewCommentInput')?.value || '').trim();
+        const experienceDate = (document.getElementById('reviewDateInput')?.value || '').trim();
+
+        const parts = [];
+        if (headline) parts.push(headline);
+        if (comment) parts.push(comment);
+        if (experienceDate) parts.push(`(${experienceDate})`);
+
+        const payload = {
+          rating: selectedRating,
+          comment: parts.join(' – '),
+          headline,
+          experienceDate,
+          timestamp: new Date().toISOString()
+        };
+
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = 'Skickar...';
+        }
+
+        try {
+          if (GOOGLE_SCRIPT_WEB_APP_URL) {
+            await fetch(GOOGLE_SCRIPT_WEB_APP_URL, {
+              method: 'POST',
+              mode: 'no-cors',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload)
+            });
+          }
+        } catch (err) {
+          console.error('Kunde inte skicka omdöme:', err);
+        } finally {
+          formEl?.classList.add('hidden');
+          thankYouView?.classList.remove('hidden');
+          thankYouView?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          // 4–5 stjärnor: direkt till Trustpilot. 1–3: efter tackmeddelandet.
+          if (selectedRating >= 4) {
+            goToTrustpilot();
+          } else {
+            setTimeout(goToTrustpilot, 2500);
+          }
+        }
+      }
+
+      submitBtn?.addEventListener('click', handleSubmit);
+      formEl?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        handleSubmit();
+      });
+
+      initStars();
+    })();
+  </script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 // Kör efter npm run build. Egen tillfällig D1, ingen inloggning i Cloudflare.
 import assert from "node:assert/strict"
-import {randomBytes, randomUUID} from "node:crypto"
+import {createHash, randomBytes, randomUUID} from "node:crypto"
 import {readFileSync, readdirSync} from "node:fs"
 import {setTimeout as delay} from "node:timers/promises"
 import {build} from "esbuild"
@@ -10,7 +10,7 @@ const config = JSON.parse(readFileSync("wrangler.jsonc", "utf8"))
 const assets = config.assets
 const dbConfig = config.d1_databases[0]
 const {outputFiles} = await build({
-  entryPoints: [config.main], bundle: true, write: false, format: "esm",
+  entryPoints: [config.main], bundle: true, write: false, format: "esm", loader:{".html":"text"},
   target: "es2022", external: ["cloudflare:*", "node:*"],
 })
 const key = randomBytes(32).toString("hex")
@@ -61,6 +61,23 @@ try {
     }
   }
   const publicSite="https://scandicasauna.se"
+  const formPage=await mf.dispatchFetch(publicSite+"/skriv-recension")
+  assert.equal(formPage.status,200)
+  assert.match(formPage.headers.get("content-type"),/text\/html/)
+  assert.match(formPage.headers.get("x-robots-tag"),/noindex/)
+  const rendered=await formPage.text()
+  const original=readFileSync("forms/recension.html","utf8")
+  const link='<a id="trustpilotLink" hidden></a>'
+  assert.equal(createHash("sha256").update(original).digest("hex"),"a824d6cf76c57b90273461c0f6cfb0602a4d18842f3272c539a74cc3d68a1cc1")
+  const hostScript=rendered.slice(rendered.lastIndexOf("<script>"),rendered.indexOf("</body>"))
+  assert.ok(hostScript.includes('fetch("/api/butik"'))
+  assert.equal(rendered.replace(link,"").replace(hostScript,""),original)
+  for(const [,script] of rendered.matchAll(/<script>([\s\S]*?)<\/script>/g)){
+    const digest=createHash("sha256").update(script).digest("base64")
+    assert.ok(formPage.headers.get("content-security-policy").includes("'sha256-"+digest+"'"))
+  }
+  assert.ok(rendered.includes(link)&&rendered.indexOf(link)<rendered.indexOf("document.getElementById('trustpilotLink')"))
+  assert.ok((await (await mf.dispatchFetch(publicSite+"/")).text()).includes('href="/skriv-recension"'))
   const query="?fasad=plat&varme=ved&farg=brun&utm_source=bes%C3%B6k%20i%20Ullared&x=a%2Bb&x=c"
   const variants=[
     ...["/index","/index.html","/index/","/index/index","/index/index.html"].map(p=>[p,"/"]),

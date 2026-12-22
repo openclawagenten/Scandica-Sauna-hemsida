@@ -79,6 +79,8 @@ Projektets statiska sidor finns i `dist` efter bygget. API, offertlagring och s�
 
 ## Recensioner
 
-På startsidan öppnar **Skriv en recension** ett privat formulär. Kunden väljer betyg, bekräftar att det gäller en egen upplevelse och kan lägga till kommentar, rubrik och datum. Svaren sparas i D1-tabellen `recensioner` och visas under **Inkomna recensioner** i säljarpanelen. De ändrar inte den publika karusellen eller dess snitt. Trustpilot-länken är tillgänglig för alla, även före ett betygsval. Kunden väljer själv om något ska publiceras där. Inga svar överförs automatiskt.
+Knappen **Skriv en recension** öppnar `/skriv-recension`. Originalet finns i `forms/recension.html`. Filen ligger utanför den publika katalogen och används som en egen sida. Webbplatsen tillhandahåller elementet `trustpilotLink` som originalet förutsätter och behåller den befintliga kopplingen till säljarpanelen separat i `worker/review-receipt.ts`.
 
-Den vanliga publiceringen med `npm run release` tillämpar migreringen `0004_recensioner.sql`. Testa formuläret lokalt med `npm run dev` och en lokal säljarnyckel. Kontrollera både låga och höga betyg och att svaren bara syns efter säljarinloggning.
+Svaren visas privat under **Inkomna recensioner** i säljarpanelen. De ändrar inte den publika karusellen eller dess snitt. Originalet öppnar Trustpilots företagsprofil efter inskickning. Kunden väljer själv om något ska publiceras där. Ingen recensionstext överförs dit. Google-adressen i originalet är tom.
+
+Kör `npm run check` för att testa formulärets källfil, leverans och behörigheter mot den tillfälliga lokala databasen. Testa formuläret lokalt med `npm run dev` och en lokal säljarnyckel.

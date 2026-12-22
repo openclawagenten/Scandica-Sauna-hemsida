@@ -1,10 +1,9 @@
 "use client"
-import {useEffect, useRef, useState} from "react"
+import {useEffect, useState} from "react"
 import useEmblaCarousel from "embla-carousel-react"
 import {SquarePen, Pause, Play, Star} from "lucide-react"
 import {reviews} from "@/lib/reviews"
 import {Controls} from "./common"
-import {ReviewDialog} from "./review-dialog"
 import "./reviews.css"
 
 const reduceMotion = "(prefers-reduced-motion: reduce)"
@@ -18,8 +17,6 @@ export function Reviews() {
     align: "start", loop: true, duration: 34,
     breakpoints: {[reduceMotion]: {duration: 0}}
   })
-  const writeButton = useRef<HTMLButtonElement>(null)
-  const [writing, setWriting] = useState(false)
   const [current, select] = useState(0)
   const [playing, play] = useState(false)
   const [visible, show] = useState(false)
@@ -46,7 +43,7 @@ export function Reviews() {
   }, [carousel])
 
   useEffect(() => {
-    if (!carousel || !playing || !visible || hovering || writing) return
+    if (!carousel || !playing || !visible || hovering) return
     let previous = performance.now()
     const reset = () => { previous = performance.now() }
     document.addEventListener("visibilitychange", reset)
@@ -68,7 +65,7 @@ export function Reviews() {
       cancelAnimationFrame(frame)
       document.removeEventListener("visibilitychange", reset)
     }
-  }, [carousel, playing, visible, hovering, writing])
+  }, [carousel, playing, visible, hovering])
 
   function step(direction: number) {
     if (direction > 0) carousel?.scrollNext()
@@ -79,8 +76,7 @@ export function Reviews() {
     play(!playing)
   }
   const action = playing ? "Pausa automatisk bläddring" : "Starta automatisk bläddring"
-  return <>
-  <section id="recensioner" className="reviews limit" aria-labelledby="review-title" aria-roledescription="karusell"
+  return <section id="recensioner" className="reviews limit" aria-labelledby="review-title" aria-roledescription="karusell"
     onFocus={e => { if (e.target.matches(":focus-visible")) play(false) }}
     onKeyDown={e => {
       if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return
@@ -126,14 +122,9 @@ export function Reviews() {
         <h3 className="display">Hur var det för <em>dig?</em></h3>
         <p>Vi vill gärna höra vad som fungerade bra och vad vi kan göra bättre.</p>
       </div>
-      <button ref={writeButton} type="button" className="pill dark" aria-haspopup="dialog" onClick={()=>setWriting(true)}>
+      <a className="pill dark" href="/skriv-recension">
         <SquarePen size={18} aria-hidden="true"/>Skriv en recension
-      </button>
+      </a>
     </div>
   </section>
-  {writing&&<ReviewDialog close={()=>{
-    setWriting(false)
-    requestAnimationFrame(()=>writeButton.current?.focus({preventScroll:true}))
-  }}/>}
-  </>
 }

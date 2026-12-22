@@ -10,3 +10,4 @@ declare namespace Cloudflare {
   }
 }
 declare module "*.css"
+declare module "*.html" { const html:string; export default html }
