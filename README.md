@@ -76,3 +76,9 @@ Anslut sedan rätt lediga domän eller underdomän via **Settings → Domains & 
 Projektets statiska sidor finns i `dist` efter bygget. API, offertlagring och säljarsessioner kräver Worker och D1. Enbart GitHub Pages kan därför inte köra hela butiken. Filer i `public` är synliga för alla besökare.
 
 [Cloudflare Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/) · [D1](https://developers.cloudflare.com/d1/) · [Cloudflare Workers priser](https://developers.cloudflare.com/workers/platform/pricing/)
+
+## Recensioner
+
+På startsidan öppnar **Skriv en recension** ett privat formulär. Kunden väljer betyg, bekräftar att det gäller en egen upplevelse och kan lägga till kommentar, rubrik och datum. Svaren sparas i D1-tabellen `recensioner` och visas under **Inkomna recensioner** i säljarpanelen. De ändrar inte den publika karusellen eller dess snitt. Trustpilot-länken är tillgänglig för alla, även före ett betygsval. Kunden väljer själv om något ska publiceras där. Inga svar överförs automatiskt.
+
+Den vanliga publiceringen med `npm run release` tillämpar migreringen `0004_recensioner.sql`. Testa formuläret lokalt med `npm run dev` och en lokal säljarnyckel. Kontrollera både låga och höga betyg och att svaren bara syns efter säljarinloggning.

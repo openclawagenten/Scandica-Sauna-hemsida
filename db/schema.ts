@@ -36,3 +36,14 @@ export const withdrawals=sqliteTable('angermeddelanden',{
   created:integer("mottaget").notNull()
 });
 export type Inquiry=typeof requests.$inferSelect
+
+export const feedback=sqliteTable("recensioner",{
+  id:integer("id").primaryKey(),
+  key:text("request_id").notNull().unique(),
+  created:integer("mottaget").notNull(),
+  rating:integer("betyg").notNull(),
+  headline:text("rubrik").notNull(),
+  comment:text("kommentar").notNull(),
+  experienceDate:text("upplevelsedatum").notNull()
+})
+export type Feedback=Omit<typeof feedback.$inferSelect,"key">

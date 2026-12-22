@@ -130,6 +130,21 @@ try {
   }
   await post({action: "inbox"}, 403)
   await post({action:"stats",days:7},403)
+  await post({action:"reviews"},403)
+  const review={action:"review",key:randomUUID(),rating:1,headline:"Egen upplevelse",comment:"Privat test i lokal D1",experienceDate:"2026-01-03",website:"",genuine:true}
+  for(const change of [{rating:0},{rating:6},{rating:2.5},{genuine:false},{headline:"x".repeat(121)},
+      {comment:"x".repeat(2501)},{experienceDate:"2099-12-31"},{experienceDate:"2026-02-31"},{website:"spam"}]){
+    await post({...review,...change},400)
+  }
+  assert.deepEqual(await post(review,201),{id:review.key})
+  assert.deepEqual(await post(review),{id:review.key})
+  await post({...review,rating:3},409)
+  for(const rating of [2,3,4,5]){
+    const key=randomUUID()
+    assert.deepEqual(await post({...review,key,rating,headline:"",comment:"",experienceDate:""},201),{id:key})
+  }
+  assert.ok(!(await (await mf.dispatchFetch(publicSite+"/")).text()).includes(review.comment))
+  await post({action:"reviews"},403)
   const eventURL=publicSite+"/api/statistik/"
   const eventHeaders={origin:publicSite,"x-scandica-stats":"1","sec-fetch-site":"same-origin"}
   async function record(path,status,changes={}){
@@ -157,6 +172,13 @@ try {
   assert.match(id, /^SS-[A-F0-9]{12}$/)
   await post({action: "login", key})
   assert.equal((await post({action: "session"})).authenticated, true)
+  const feedback=await post({action:"reviews"})
+  assert.deepEqual(feedback.items.map(r=>r.rating),[5,4,3,2,1])
+  assert.equal(feedback.more,false)
+  assert.equal(feedback.items.at(-1).comment,review.comment)
+  assert.equal(feedback.items.at(-1).key,undefined)
+  const older=await post({action:"reviews",before:feedback.items[2].id})
+  assert.deepEqual(older.items.map(r=>r.rating),[2,1])
   await post({action:"stats",days:365},400)
   for(const days of [1,7,30]){
     const report=await post({action:"stats",days})
@@ -185,6 +207,7 @@ try {
   })
   await post({action: "logout"})
   await post({action: "inbox"}, 403)
+  await post({action:"reviews"},403)
   const customer = await post({action: "view", email, secret: offer.secret})
   assert.equal(customer.offer.id, id)
   assert.equal(customer.offer.shipping, 1600)

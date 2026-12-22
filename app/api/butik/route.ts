@@ -1,10 +1,10 @@
 import {checkWrite,readInput} from "@/lib/shop-http"
-import {waitUntil} from "cloudflare:workers"
+import {env,waitUntil} from "cloudflare:workers"
 import {notify,type MailItem} from "@/lib/offer-mail"
 import {z} from "zod"
 import {and,desc,eq,gte,isNull,lt,or} from "drizzle-orm"
 import {getDb} from "@/db"
-import {requests,withdrawals} from "@/db/schema"
+import {feedback,requests,withdrawals} from "@/db/schema"
 import {configuration,extrasTotal,validCounts} from "@/lib/options"
 import {cost,models,woodSupplement} from "@/lib/saunas"
 import {isOwner,login,logout} from "@/lib/access"
@@ -17,6 +17,13 @@ const amount=z.number().int().min(0).max(5000000)
 const secret=z.string().uuid()
 const schema=z.discriminatedUnion("action",[
  z.object({action:z.literal("session")}),
+ z.object({
+  action:z.literal("review"),key:secret,rating:z.number().int().min(1).max(5),
+  headline:z.string().trim().max(120),comment:z.string().trim().max(2500),
+  experienceDate:z.union([z.literal(""),z.string().date().refine(day=>day<=localDate())]),
+  genuine:z.literal(true),website:z.literal("")
+ }),
+ z.object({action:z.literal("reviews"),before:z.number().int().positive().optional()}),
  z.object({action:z.literal("stats"),days:z.union([z.literal(1),z.literal(7),z.literal(30)])}),
  z.object({action:z.literal("login"),key:z.string()}),
  z.object({action:z.literal("logout")}),
@@ -49,9 +56,31 @@ export async function POST(req:Request){
   result.headers.set("Set-Cookie",session)
   return result
  }
- if(["inbox","quote","mailTest","mailRetry","stats"].includes(input.action)&&!await isOwner(req.headers.get("cookie")))return error("Logga in som butiksägare för att fortsätta.",403)
+ if(["inbox","quote","mailTest","mailRetry","stats","reviews"].includes(input.action)&&!await isOwner(req.headers.get("cookie")))return error("Logga in som butiksägare för att fortsätta.",403)
  const db=getDb(),created=Date.now()
  if(input.action==="stats")return json(await getReport(db.$client,input.days))
+ if(input.action==="review"){
+  const {key,rating,headline,comment,experienceDate}=input
+  if(env.REVIEW_LIMIT&&!(await env.REVIEW_LIMIT.limit({key:req.headers.get("CF-Connecting-IP")||"unknown"})).success)
+   return error("För många försök. Vänta en minut och försök igen.",429)
+  const [saved]=await db.insert(feedback).values({key,created,rating,headline,comment,experienceDate})
+   .onConflictDoNothing({target:feedback.key}).returning({id:feedback.id})
+  if(!saved){
+   // A retry after a lost response must match the original submission.
+   const [prior]=await db.select({id:feedback.id}).from(feedback).where(and(
+    eq(feedback.key,key),eq(feedback.rating,rating),eq(feedback.headline,headline),
+    eq(feedback.comment,comment),eq(feedback.experienceDate,experienceDate)
+   )).limit(1)
+   if(!prior)return error("Din tidigare recension har redan sparats. Ändringarna har inte skickats.",409)
+  }
+  return json({id:key},saved?201:200)
+ }
+ if(input.action==="reviews"){
+  const {id,created,rating,headline,comment,experienceDate}=feedback
+  const rows=await db.select({id,created,rating,headline,comment,experienceDate}).from(feedback)
+   .where(input.before?lt(id,input.before):undefined).orderBy(desc(id)).limit(21)
+  return json({items:rows.slice(0,20),more:rows.length>20})
+ }
  const origin=new URL(req.url).origin
  async function sendAndRecord(item:MailItem){
    const report=await notify(origin,item)
