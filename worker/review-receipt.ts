@@ -1,4 +1,3 @@
-// Independent of the HTML's Trustpilot navigation and any future Google endpoint.
 // Save only a confirmed submission, using the existing private website inbox.
 export const receiptScript = `
 (() => {

@@ -1,10 +1,7 @@
 import original from "../forms/recension.html"
 import {receiptScript} from "./review-receipt"
 
-// The supplied code needs this link before initStars(). Keep its own script,
-// fields and design intact. The website's receipt handler is separate.
-const link='<a id="trustpilotLink" hidden></a>'
-const page=original.replace("<main ",link+"<main ").replace("</body>",()=>"<script>"+receiptScript+"</script></body>")
+const page=original.replace("</body>",()=>"<script>"+receiptScript+"</script></body>")
 
 async function scriptHash(script:string){
   const hash=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(script))
@@ -23,7 +20,7 @@ export async function reviewPage(method:string){
     "X-Robots-Tag":"noindex, nofollow",
     "Permissions-Policy":"camera=(), microphone=(), geolocation=()",
     "Content-Security-Policy":[
-      "sandbox allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox",
+      "sandbox allow-scripts allow-same-origin",
       "default-src 'none'", "base-uri 'none'", "frame-ancestors 'none'", "form-action 'none'",
       "script-src https://cdn.tailwindcss.com "+scripts.join(" "),
       "style-src 'unsafe-inline' https://fonts.googleapis.com",

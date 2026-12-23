@@ -79,8 +79,8 @@ Projektets statiska sidor finns i `dist` efter bygget. API, offertlagring och s�
 
 ## Recensioner
 
-Knappen **Skriv en recension** öppnar `/skriv-recension`. Originalet finns i `forms/recension.html`. Filen ligger utanför den publika katalogen och används som en egen sida. Webbplatsen tillhandahåller elementet `trustpilotLink` som originalet förutsätter och behåller den befintliga kopplingen till säljarpanelen separat i `worker/review-receipt.ts`.
+Knappen **Skriv en recension** öppnar `/skriv-recension`. Formuläret finns i `forms/recension.html`. Efter inskickning visas samma tack för alla betyg. Kunden stannar på sidan utan länk eller vidarekoppling till Trustpilot.
 
-Svaren visas privat under **Inkomna recensioner** i säljarpanelen. De ändrar inte den publika karusellen eller dess snitt. Originalet öppnar Trustpilots företagsprofil efter inskickning. Kunden väljer själv om något ska publiceras där. Ingen recensionstext överförs dit. Google-adressen i originalet är tom.
+Kopplingen till säljarpanelen ligger separat i `worker/review-receipt.ts`. Svaren visas privat under **Inkomna recensioner** i säljarpanelen. De ändrar inte den publika karusellen eller dess snitt.
 
 Kör `npm run check` för att testa formulärets källfil, leverans och behörigheter mot den tillfälliga lokala databasen. Testa formuläret lokalt med `npm run dev` och en lokal säljarnyckel.

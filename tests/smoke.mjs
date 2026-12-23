@@ -67,16 +67,16 @@ try {
   assert.match(formPage.headers.get("x-robots-tag"),/noindex/)
   const rendered=await formPage.text()
   const original=readFileSync("forms/recension.html","utf8")
-  const link='<a id="trustpilotLink" hidden></a>'
-  assert.equal(createHash("sha256").update(original).digest("hex"),"a824d6cf76c57b90273461c0f6cfb0602a4d18842f3272c539a74cc3d68a1cc1")
+  assert.equal(createHash("sha256").update(original).digest("hex"),"d0d6faa3f95d683d0cd0f2e9e5de4147a40775fe26306c1ddf110dba5a419ff6")
   const hostScript=rendered.slice(rendered.lastIndexOf("<script>"),rendered.indexOf("</body>"))
   assert.ok(hostScript.includes('fetch("/api/butik"'))
-  assert.equal(rendered.replace(link,"").replace(hostScript,""),original)
+  assert.equal(rendered.replace(hostScript,""),original)
   for(const [,script] of rendered.matchAll(/<script>([\s\S]*?)<\/script>/g)){
     const digest=createHash("sha256").update(script).digest("base64")
     assert.ok(formPage.headers.get("content-security-policy").includes("'sha256-"+digest+"'"))
   }
-  assert.ok(rendered.includes(link)&&rendered.indexOf(link)<rendered.indexOf("document.getElementById('trustpilotLink')"))
+  assert.match(rendered,/Tack för ditt omdöme!/)
+  assert.doesNotMatch(rendered,/trustpilot|window\.open\s*\(|window\.location/i)
   assert.ok((await (await mf.dispatchFetch(publicSite+"/")).text()).includes('href="/skriv-recension"'))
   const query="?fasad=plat&varme=ved&farg=brun&utm_source=bes%C3%B6k%20i%20Ullared&x=a%2Bb&x=c"
   const variants=[
