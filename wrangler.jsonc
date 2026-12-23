@@ -1,5 +1,6 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
+  "previews": {},
   "name": "scandica-sauna",
   "main": "worker/index.ts",
   "compatibility_date": "2026-05-15",
